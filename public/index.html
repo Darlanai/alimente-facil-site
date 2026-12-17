@@ -62,7 +62,7 @@
 }
 </script>
 <link rel="stylesheet" href="harvest.css?v=5"/>
-<link rel="stylesheet" href="mesa.css"><link rel="stylesheet" href="cozinha.css"><link rel="stylesheet" href="cafe.css"><link rel="stylesheet" href="brisa.css">
+<link rel="stylesheet" href="mesa.css"><link rel="stylesheet" href="cozinha.css"><link rel="stylesheet" href="cafe.css"><link rel="stylesheet" href="brisa.css?v=12">
 </head>
 <body><style>
 #sync-badge:not([hidden]){display:block;position:fixed;z-index:10010;bottom:calc(84px + env(safe-area-inset-bottom));right:15px;border:1px solid #565961;background:#18191c;color:#fafafa;border-radius:22px;padding:9px 13px;font:600 12px/1.35 Arial;max-width:64vw;cursor:pointer}
@@ -204,7 +204,7 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
 <div class="af-fiscal-actions"><button class="nfce-primary" id="af-start-camera" type="button"><i class="fa-solid fa-camera"></i> Abrir câmera</button></div>
 <div class="af-key-divider"><span>ou digite a chave</span></div>
 <form class="af-key-form" id="af-key-form"><label for="af-access-key">Chave de acesso da NFC-e</label><div><input id="af-access-key" inputmode="numeric" autocomplete="off" maxlength="54" placeholder="44 números" required><button type="submit" aria-label="Consultar nota"><i class="fa-solid fa-arrow-right"></i></button></div><small id="af-key-counter">0 de 44 números</small></form>
-<p class="nfce-coverage"><i class="fa-solid fa-shield-halved"></i> Consulta fiscal protegida · 1 nota no teste · 10 a cada 30 dias no Premium.</p>
+<p class="nfce-coverage"><i class="fa-solid fa-shield-halved"></i> A foto fica no seu aparelho. Só a chave é consultada.</p>
 </div>
 <div class="nfce-stage" data-nfce-stage="review">
 <div class="nfce-receipt-summary"><div><small>NOTA ENCONTRADA</small><strong id="nfce-merchant">Compra identificada</strong><span id="nfce-meta"></span></div><div><small>TOTAL</small><strong id="nfce-total">R$ 0,00</strong></div></div>
@@ -645,7 +645,7 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
 <script src="auth-premium-gate-fix.js?v=11"></script>
 <script src="jsQR.min.js" defer></script>
 <script src="receipt-reader.js"></script>
-<script src="fiscal-notes.js?v=photo2" defer></script>
+<script src="fiscal-notes.js?v=12" defer></script>
 <script src="purchase-intelligence.js?v=20260815-2" defer></script>
 <script src="system-sync.js?v=20260816-9" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
