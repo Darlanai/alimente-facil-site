@@ -21,10 +21,15 @@
       const show=(text,type='')=>{if(!status)return;status.textContent=text;status.className=`af-contact-status ${type}`.trim()};
       if(!payload.name||!payload.email||!payload.message){show('Preencha todos os campos.','error');return}
       if(!form.reportValidity())return;
-      const body=payload.message+'\n\n'+payload.name+'\n'+payload.email;
-      const link='mailto:contato@alimentefacil.com.br?subject='+encodeURIComponent('Contato pelo Alimente Fácil')+'&body='+encodeURIComponent(body);
-      show('Finalize o envio no seu aplicativo de e-mail. Se ele não abrir, escreva para contato@alimentefacil.com.br.');
-      window.location.href=link;
+      if(button.disabled)return;
+      button.disabled=true;
+      show('Enviando…');
+      try{
+        const res=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        if(!res.ok||!(await res.json()).ok)throw Error();
+        form.reset();show('Mensagem enviada.','success');
+      }catch{show('Não foi possível enviar. Escreva para contato@alimentefacil.com.br.','error')}
+      finally{button.disabled=false}
     });
     afterApp(app=>{
       document.addEventListener('af:auth-success',()=>document.body.classList.remove('modal-open','af-assistant-open'));

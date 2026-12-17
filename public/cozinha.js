@@ -58,7 +58,7 @@
  const showInstall=()=>{
   if(location.hash!=='#instalar-app'||document.body.classList.contains('af-installed'))return;
   const dialog=q('#instalar');
-  dialog.querySelector('p').textContent='Adicione a prévia à sua tela inicial para abrir o Alimente Fácil direto pelo ícone. O acesso exige internet e a conta autorizada.';
+  dialog.querySelector('p').textContent='Adicione o Alimente Fácil à tela inicial para abrir o app pelo ícone.';
   dialog.querySelector('form button').textContent='Agora não';
   const action=document.createElement('button');action.textContent='Instalar app';action.type='button';
   action.onclick=()=>{dialog.close();q('#install-hero').click()};

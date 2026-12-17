@@ -173,16 +173,42 @@
     const userId = state.cloudOwnerId || app.state?.user?.id || '';
     if (!userId || !app.isLoggedIn) return null;
 
+    if(!state.cloudReady || state.cloudLoading || String(app.state.user?.id)!==userId)return null;
+    const session=getToken();
+    if(!session)return null;
     const payload = buildCloudPayload();
     const serialized = serializeCloudPayload(payload);
     saveLocalUserBackup(userId, payload);
-    state.cloudLastSerialized = serialized;
-    return { ok:true, localOnly:true };
+    const badge=documentRef.getElementById('sync-badge');
+    const same=()=>session===getToken() && state.cloudOwnerId===userId && state.cloudReady;
+    const job=async()=>{
+      if(!same()||state.cloudLastSerialized===serialized)return;
+      if(badge)badge.textContent='Salvando…';
+      try{
+        const result=await apiFetchJson('/api/app-state',{
+          method:'PUT',headers:{Authorization:'Bearer '+session},
+          body:JSON.stringify({state:payload,baseVersion:state.version}),
+          keepalive:!!options.keepalive && serialized.length<28000
+        });
+        if(!same())return;
+        if(!result.ok||!result.updatedAt)throw Error('Salvamento não confirmado.');
+        state.version=result.updatedAt;
+        state.cloudLastSerialized=serialized;
+        if(badge)badge.textContent='Sincronizado';
+      }catch(err){
+        if(same()&&badge)badge.textContent=err.status===409?'Alterado em outra aba. Recarregue para conferir.':'Falha ao salvar. Tentar novamente';
+        if(same())originalShowNotification(err.status===409?'A conta mudou em outro dispositivo. Recarregue antes de editar.':'Não foi possível salvar. Confira a conexão.','error');
+        throw err;
+      }
+    };
+    state.cloudSaveChain=state.cloudSaveChain.catch(()=>{}).then(job);
+    return state.cloudSaveChain;
   }
 
   function scheduleCloudSave() {
     const userId = state.cloudOwnerId || app.state?.user?.id || '';
-    if (userId && app.isLoggedIn) saveLocalUserBackup(userId, buildCloudPayload());
+    if(!state.cloudReady || state.cloudLoading || !userId || String(app.state?.user?.id)!==userId)return;
+    if (app.isLoggedIn) saveLocalUserBackup(userId, buildCloudPayload());
     if (!app.isLoggedIn) return;
     if (state.cloudSaveTimer) windowRef.clearTimeout(state.cloudSaveTimer);
     state.cloudSaveTimer = windowRef.setTimeout(function () {
@@ -212,9 +238,10 @@
           method:'GET', cache:'no-store', headers:{Authorization:'Bearer '+session}
         });
         if (session !== getToken() || userId !== state.cloudOwnerId) throw new Error('Sessão alterada.');
-        const payload = windowRef.previewState(remote,userId,readLocalUserBackup(userId),app.defaultState);
+        const payload = windowRef.accountState(remote,userId,readLocalUserBackup(userId),app.defaultState);
         applyCloudPayload(payload, user);
-        state.cloudLastSerialized = serializeCloudPayload(payload);
+        state.version=remote.updatedAt||null;
+        state.cloudLastSerialized = serializeCloudPayload(buildCloudPayload());
         state.cloudReady = true;
         saveLocalUserBackup(userId, payload);
         originalSaveState();
@@ -246,10 +273,10 @@
     return persistCloudNow(Object.assign({ force: true }, options || {}));
   };
 
-  // Conteúdo funcional é local por decisão de privacidade. Autenticação, perfil e assinatura continuam no servidor.
+  // Os dados do painel são vinculados à conta autenticada.
   if (app._remoteStateTimer) windowRef.clearTimeout(app._remoteStateTimer);
   app._remoteStateReady = false;
-  app.dataStorageMode = 'local-only';
+  app.dataStorageMode = 'account';
   app.pushRemoteAppState = async function pushLocalAppStateOnly() { return persistCloudNow({ force:true }); };
   app.scheduleRemoteStateSync = function scheduleLocalStateOnly() { scheduleCloudSave(); };
   app.flushRemoteStateSync = async function flushLocalStateOnly() { return persistCloudNow({ force:true }); };
@@ -328,11 +355,13 @@
     if (isTrialActivePayload(source) && !source.receiptLimit) return false;
     const expired = isTrialExpiredPayload(source);
     const checkoutUrl = getCheckoutUrl(source);
+    const billingReady=state.sessionPayload?.access?.billingReady!==false;
+
     const title = source?.title || (expired ? 'Seus 7 dias grátis terminaram' : 'Ative seu Premium');
     const message = source?.message || (expired
       ? 'Continue usando o painel grátis. Para consultar novas notas, assine por R$ 9,90 ao mês.'
       : 'Assine o Premium por R$ 9,90 por mês para consultar novas notas. Cancele quando quiser.');
-    const primaryLabel = expired ? 'ASSINAR POR R$ 9,90/MÊS' : 'ASSINAR PREMIUM';
+    const primaryLabel = !billingReady ? 'Assinaturas indisponíveis no momento' : expired ? 'ASSINAR POR R$ 9,90/MÊS' : 'ASSINAR PREMIUM';
 
     const overlay = documentRef.createElement('div');
     overlay.id = 'payment-gate-modal';
@@ -350,7 +379,7 @@
       '      <div style="color:#fff; opacity:.92;">Cancele quando quiser</div>',
       '    </div>',
       '    <div style="display:flex; gap:10px; flex-wrap:wrap;">',
-      '      <button type="button" class="btn btn-primary" data-action="go-checkout" style="flex:1; min-width:190px;">' + primaryLabel + '</button>',
+      '      <button '+(billingReady?'':'disabled')+' type="button" class="btn btn-primary" data-action="go-checkout"  style="flex:1; min-width:190px;">' + primaryLabel + '</button>',
       '      <button type="button" class="btn btn-secondary" data-action="close-payment-gate" style="flex:1; min-width:140px;">Agora não</button>',
       '    </div>',
       '  </div>',
@@ -364,6 +393,7 @@
         return;
       }
       if (target && target.closest && target.closest('[data-action="go-checkout"]')) {
+        if(!billingReady)return;
         if (!checkoutUrl) {
           originalShowNotification('Link do Mercado Pago não encontrado.', 'error');
           return;
@@ -444,7 +474,7 @@
     state.cloudReady = false;
     state.cloudLoading = false;
     state.cloudOwnerId = '';
-    windowRef.resetPreview?.();
+    windowRef.resetAccountBadge?.();
     state.cloudLastSerialized = '';
     if (state.cloudSaveTimer) {
       windowRef.clearTimeout(state.cloudSaveTimer);
@@ -625,7 +655,7 @@
       if (plan === PREMIUM_PLAN) {
         rawEnterPanelHome();
         documentRef.dispatchEvent(new CustomEvent('af:auth-success', { detail: { user: app.state?.user || payload.user, source: 'signup' } }));
-        originalShowNotification('Cadastro concluído: painel completo liberado por 7 dias sem cartão. O pagamento só aparece no 8º dia. ✨', 'success');
+        originalShowNotification('Conta criada. O painel é gratuito e inclui uma leitura nos primeiros 7 dias.', 'success');
       } else {
         rawExitToLanding();
         windowRef.setTimeout(function () { showPaymentGateModal(payload); }, 60);

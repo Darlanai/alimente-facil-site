@@ -427,6 +427,7 @@ async function buildSessionPayload(user) {
   const subscription = await refreshSubscriptionState(user._id);
   const access = getAccessDecision(subscription);
   access.xmlQuota = true;
+  access.billingReady=Boolean(MP_ACCESS_TOKEN);
   return {
     user: sanitizeUser(user),
     subscription: publicSubscription(subscription),
@@ -1110,11 +1111,18 @@ app.put('/api/app-state', authMiddleware, async (req, res) => {
     if (Buffer.byteLength(serialized, 'utf8') > 1_500_000) {
       return res.status(413).json({ ok: false, message: 'Os dados do painel excederam o limite permitido.' });
     }
-    const updatedAt = new Date();
+    const filter={_id:new ObjectId(req.auth.sub)};
+    if(Object.hasOwn(req.body,'baseVersion')){
+      const version=req.body.baseVersion;
+      filter.appStateUpdatedAt=version===null?null:new Date(version);
+      if(version!==null&&!Number.isFinite(filter.appStateUpdatedAt.getTime()))return res.status(400).json({ok:false});
+    }
+    const updatedAt = new Date(Math.max(Date.now(), Number(filter.appStateUpdatedAt||0)+1));
     const result = await usersCollection().updateOne(
-      { _id: new ObjectId(req.auth.sub) },
+      filter,
       { $set: { appState: state, appStateUpdatedAt: updatedAt, updatedAt } }
     );
+    if (!result.matchedCount && Object.hasOwn(req.body,'baseVersion'))return res.status(409).json({ok:false,message:'Painel atualizado em outra sessão.'});
     if (!result.matchedCount) return res.status(404).json({ ok: false, message: 'Usuário não encontrado.' });
     return res.json({ ok: true, updatedAt });
   } catch (error) {
@@ -1478,6 +1486,7 @@ app.post('/api/contact', async (req, res) => {
       return res.status(400).json({ ok: false, message: 'Nome, e-mail e mensagem são obrigatórios.' });
     }
 
+    if(/[\r\n]/.test(name+email)||!/^\S+@\S+\.\S+$/.test(email)||name.length>150||email.length>254||message.length>8000)return res.status(400).json({ok:false,message:'Confira os campos do formulário.'});
     const transporter = createMailTransport();
     if (!transporter) {
       return res.status(500).json({
@@ -1489,14 +1498,14 @@ app.post('/api/contact', async (req, res) => {
     await transporter.sendMail({
       from: `Alimente Fácil <${SMTP_USER}>`,
       to: CONTACT_TO_EMAIL,
-      replyTo: `${name} <${email}>`,
+      replyTo: email,
       subject: `[Site Alimente Fácil] Nova mensagem de ${name}`,
       text: `Nome: ${name}
 E-mail: ${email}
 
 Mensagem:
 ${message}`,
-      html: `<p><strong>Nome:</strong> ${name}</p><p><strong>E-mail:</strong> ${email}</p><p><strong>Mensagem:</strong></p><p>${message.replace(/\n/g, '<br>')}</p>`
+
     });
 
     return res.json({ ok: true, message: 'Sua mensagem foi enviada com sucesso.' });

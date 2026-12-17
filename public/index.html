@@ -7,14 +7,14 @@
 <link rel="icon" href="/icone-192.png?v=10"><link rel="apple-touch-icon" sizes="180x180" href="/icone-180.png?v=10">
 <link rel="manifest" href="/manifest.webmanifest?v=10">
 <script src="tema.js"></script>
-<script src="cozinha.js?v=10" defer></script>
-<title>Alimente Fácil · Prévia conectada</title>
-<script src="preview.js"></script>
+<script src="cozinha.js?v=11" defer></script>
+<title>Alimente Fácil | Sua cozinha organizada</title>
+<script src="conta.js?v=11"></script>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta content="#111214" name="theme-color"/>
 <meta content="Organize listas de compras, controle a despensa, planeje refeições e reduza desperdícios com o Alimente Fácil. Teste grátis por 7 dias sem cartão." name="description"/>
 <meta content="Alimente Fácil" name="author"/>
-<meta content="noindex,nofollow" name="robots"/>
+<meta content="index,follow" name="robots"/>
 <link href="https://www.alimentefacil.com.br/" rel="canonical"/>
 <meta content="Alimente Fácil | Sua cozinha organizada" property="og:title"/>
 <meta content="Listas de compras, despensa, receitas, planejamento semanal e economia em uma experiência simples e premium." property="og:description"/>
@@ -126,10 +126,10 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
 </div>
 <label><span>Sua mensagem</span><textarea name="message" placeholder="Conte pra gente como podemos ajudar..." required rows="5"></textarea></label>
 <div class="af-contact-actions">
-<button class="af-primary-cta af-contact-submit" type="submit"><span>Abrir meu e-mail</span><i class="fa-solid fa-arrow-right"></i></button>
+<button class="af-primary-cta af-contact-submit" type="submit"><span>Enviar mensagem</span><i class="fa-solid fa-arrow-right"></i></button>
 <span class="af-contact-status" id="afContactStatus" aria-live="polite"></span>
 </div>
-<p class="af-contact-note"><i class="fa-solid fa-lock"></i> Revise e envie a mensagem no seu aplicativo de e-mail.</p>
+<p class="af-contact-note"><i class="fa-solid fa-lock"></i> Respondemos pelo e-mail informado.</p>
 </form>
 </div>
 </div>
@@ -240,7 +240,7 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
 </div>
 <div class="modal-body">
 <div class="auth-form-container active" id="login-view">
-<form id="login-form"><p style="font-size:13px;line-height:1.45;color:#dddfe2;margin-bottom:15px">Use sua conta do Alimente Fácil. As mudanças desta prévia ficam só nesta aba.</p>
+<form id="login-form"><p style="font-size:13px;line-height:1.45;color:#dddfe2;margin-bottom:15px">Entre para acessar suas listas, notas e despensa.</p>
 <div class="form-group"><label for="login-email">Email</label><input autocomplete="email" id="login-email" required="" type="email"/></div>
 <div class="form-group"><label for="login-password">Senha</label><input autocomplete="current-password" id="login-password" required="" type="password"/></div>
 <button class="btn btn-primary" style="width:100%; margin-top: 1rem;" type="submit">Entrar</button>
@@ -248,7 +248,7 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
 <p class="form-footer-text" style="display:flex; flex-direction:column; gap:.45rem; align-items:flex-start;">Não tem uma conta? <span class="auth-toggle-link" data-view="signup-view" role="button" tabindex="0">Cadastre-se</span><span class="auth-toggle-link" data-view="forgot-view" role="button" tabindex="0">Esqueci minha senha</span></p>
 </div>
 <div class="auth-form-container" id="signup-view">
-<div class="af-signup-heading"><span>7 dias completos sem cartão</span><h3>Criar sua conta</h3><p>Preencha seus dados e entre no painel agora. A assinatura só será apresentada a partir do 8º dia.</p></div>
+<div class="af-signup-heading"><span>7 dias completos sem cartão</span><h3>Criar sua conta</h3><p>O painel é grátis. Você pode ler uma nota nos primeiros 7 dias.</p></div>
 <form id="signup-form">
 <div class="form-group"><label for="signup-name">Nome</label><input autocomplete="name" id="signup-name" required="" type="text"/></div>
 <div class="form-group"><label for="signup-email">Email</label><input autocomplete="email" id="signup-email" required="" type="email"/></div>
@@ -296,7 +296,7 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
 <li><i class="fa-solid fa-check"></i> Instalação como app pelo navegador</li>
 </ul>
 <div class="plan-actions">
-<button class="btn btn-primary" data-action="subscribe" data-plan="premium" style="width: 100%;">Começar 7 dias grátis</button>
+<button class="btn btn-primary" data-action="subscribe" data-plan="premium" style="width: 100%;">Ver assinatura</button>
 <div class="cancel-link">Cancelamento simples pela assinatura/conta</div>
 </div>
 </div>
@@ -641,8 +641,8 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
 <script src="ai-data-cozia-brain.js?v=20260814-7"></script>
 <script src="assistant-pro.js?v=20260814-7"></script>
 <script src="script.js?v=20260816-9"></script>
-<script src="landing-art.js?v=10"></script>
-<script src="auth-premium-gate-fix.js"></script>
+<script src="landing-art.js?v=11"></script>
+<script src="auth-premium-gate-fix.js?v=11"></script>
 <script src="jsQR.min.js" defer></script>
 <script src="receipt-reader.js"></script>
 <script src="fiscal-notes.js?v=photo2" defer></script>
