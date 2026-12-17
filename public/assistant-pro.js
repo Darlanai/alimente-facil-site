@@ -327,7 +327,7 @@
 
   function perform(actionCode,app){
     if(!String(actionCode).startsWith('pro:'))return null;const job=pending.get(String(actionCode).slice(4));if(!job)return {html:'Essa ação expirou. Peça para eu montar novamente. 🙂'};
-    if(job.type.startsWith('auth_')){try{localStorage.setItem('afAssistantGuestDraft',JSON.stringify({type:job.type.replace(/^auth_/,''),payload:job.payload,createdAt:new Date().toISOString()}))}catch(error){}return {html:'🔐 Seu pedido ficou guardado. Entre ou crie sua conta e a CozIA continuará automaticamente no lugar certo do painel.',authRequired:true}}
+    if(job.type.startsWith('auth_')){try{sessionStorage.setItem('afAssistantGuestDraft',JSON.stringify({type:job.type.replace(/^auth_/,''),payload:job.payload,createdAt:new Date().toISOString()}))}catch(error){}return {html:'🔐 Seu pedido ficou guardado. Entre ou crie sua conta e a CozIA continuará automaticamente no lugar certo do painel.',authRequired:true}}
     if(!app?.isLoggedIn)return {html:'Para concluir esta ação e manter seus dados salvos, crie sua conta grátis.',authRequired:true};
     if(job.type==='nav_module')return {html:'✅ Abrindo a área solicitada.',openModule:job.payload?.module||'inicio'};
     if(job.type==='save_list'){const listId=addList(app,job.payload);return {html:`✅ A lista <strong>${esc(job.payload.name)}</strong> foi salva. Vou abrir seu painel agora.`,openModule:'lista',activeListId:listId,persisted:true}}
@@ -344,10 +344,10 @@
     return {html:'Ação concluída.'};
   }
   function resumePending(app){
-    let draft=null;try{draft=JSON.parse(localStorage.getItem('afAssistantGuestDraft')||'null')}catch(error){}
+    let draft=null;try{draft=JSON.parse(sessionStorage.getItem('afAssistantGuestDraft')||'null')}catch(error){}
     if(!draft?.type||!draft?.payload||!app?.isLoggedIn)return null;
     const key=makeId('resume');pending.set(key,draft);const result=perform(`pro:${key}`,app);
-    try{localStorage.removeItem('afAssistantGuestDraft')}catch(error){}
+    try{sessionStorage.removeItem('afAssistantGuestDraft')}catch(error){}
     return result;
   }
   window.AF_ASSISTANT_ENGINE={resolve,perform,resumePending,normalize:norm,database:DB,memory,buildList,extractKnownIngredients,chooseRecipe,version:'7.0-cozia-domain-engine'};

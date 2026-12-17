@@ -1,0 +1,118 @@
+html body #landing-video-container.af-landing-stage {overflow-y:auto!important; background:#111215;scrollbar-width:thin}
+#landing-video-container video.af-landing-video {position:fixed!important;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% center}
+#landing-video-container .af-video-shade {display:none!important}
+#landing-video-container .harvest {
+ position:relative;z-index:5;min-height:100%;display:flex;flex-direction:column;
+ padding:0 7vw;background:linear-gradient(90deg,#090a0cf2,#111215aa 41%,transparent 80%),linear-gradient(#08090b88,transparent 36%,#0607089c 85%,#08090bd9);
+ color:#ffffff;font:500 16px/1.5 Manrope,Arial,sans-serif;text-align:left
+}
+.harvest *{box-sizing:border-box}
+.harvest header,.harvest nav,.harvest main,.harvest footer,.harvest footer div,.harvest .h-brand,.harvest .h-actions,.harvest .h-item,.harvest .h-total,.harvest .h-top{display:flex;align-items:center;gap:24px}
+.harvest header,.harvest main,.harvest footer,.harvest .h-top,.harvest .h-total{justify-content:space-between}
+.harvest header,.harvest footer{position:static;width:100%;padding:22px 0;background:none;border:0;box-shadow:none}
+.harvest header{border-bottom:1px solid #fff3}
+.harvest a,.harvest button {color:inherit;text-decoration:none;font:inherit;cursor:pointer;transition:transform .24s ease,background .24s,color .24s,box-shadow .24s}
+.harvest button {background:none;border:none;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px}
+.harvest a.h-brand{font-size:22px;letter-spacing:-1px;font-weight:800;gap:10px}
+.harvest nav{font-size:14px;font-weight:700}
+html body #landing-video-container .harvest #landing-auth-btn {width:auto!important;height:44px!important;padding:0 24px!important;background:#ffffff!important;color:#121316!important;border:0!important;box-shadow:none!important;border-radius:99px!important}
+html body #landing-video-container .harvest #landing-auth-btn i{display:none}
+html body #landing-video-container .harvest #landing-auth-btn:after{content:"Entrar";font:700 15px Manrope,Arial,sans-serif}
+html body #landing-video-container .harvest #landing-auth-btn.power-on:after{content:"Sair"}
+.harvest main{flex:1;padding:6vh 0;max-width:none;margin:0;width:100%;background:none}
+.harvest .h-label{display:flex;align-items:center;gap:12px;text-transform:uppercase;letter-spacing:.18em;color:#e8e8ea;font-size:12px;font-weight:800}
+.h-label:before{content:"";width:32px;height:2px;background:currentColor}
+.harvest h1{font:700 clamp(54px,6.9vw,118px)/1.02 Manrope,Arial,sans-serif;letter-spacing:-.065em;margin:24px 0;color:inherit}
+.harvest h1 em{font:italic 1.14em/.95 Georgia,serif;letter-spacing:-.055em;color:#ffffff}
+.harvest section p{font-size:clamp(17px,1.36vw,22px);max-width:26em;line-height:1.6;color:#f6f6f7;margin:0 0 30px}
+.harvest .h-actions{gap:12px;flex-wrap:wrap}
+.harvest .h-actions button{font-weight:800;padding:0 24px;height:56px;border:1px solid #ffffff73;background:#18191c6b;backdrop-filter:blur(14px)}
+.harvest .h-actions button:first-child{background:#ffffff;color:#101114;border-color:transparent;box-shadow:0 5px 23px #05060855}
+.harvest svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;width:21px;height:21px}
+.harvest .h-price{margin-top:20px;color:#e4e5e7;font-size:14px;line-height:1.8}
+.harvest aside{align-self:flex-end;flex:0 0 clamp(272px,24vw,370px);padding:22px 25px;background:#fffffff2;color:#17191e;border-radius:26px;box-shadow:0 18px 55px #0607083d;backdrop-filter:blur(18px);font-size:14px}
+.harvest .h-top{margin-bottom:12px;font-weight:800}
+.harvest .h-top b{font-size:12px;background:#e9eaed;border-radius:35px;padding:4px 10px}
+.harvest .h-item{gap:9px;padding:7px 0}
+.harvest .h-item svg{color:#555860;width:24px;height:24px}
+.harvest .h-item small{color:#61646a}
+.harvest .h-item strong{margin-left:auto}
+.harvest .h-total{border-top:1px dashed #a3a6ab;margin-top:11px;padding-top:14px}
+.harvest .h-total strong{font-size:21px;letter-spacing:-.05em}
+.harvest footer{border-top:1px solid #fff3;font-size:13px;padding-right:65px}
+.harvest #afFooterContact{display:none}
+.harvest :is(button,a):focus-visible{outline:3px solid #00f2ea;outline-offset:4px}
+@media(hover:hover){
+.harvest button:hover{transform:translateY(-3px)}
+.harvest .h-actions button:hover{box-shadow:0 8px 32px #090a0b66;background:#35373c}
+.harvest .h-actions button:first-child:hover{background:#eeeff3}
+.harvest :is(nav button,a):hover{color:#ffffff}
+}
+.harvest button:active{transform:scale(.96)}
+@media(max-width:960px){
+.harvest nav{gap:12px}
+.harvest #afContactOpen{display:none}
+.harvest #afFooterContact{display:inline-flex}
+.harvest .h-actions button{padding:0 16px;font-size:14px}
+}
+@media(max-width:800px){
+#landing-video-container .harvest{padding:0 6vw;background:linear-gradient(#08090baa, #08090b4d 14%,#08090bc9 39%,#101114fa 76%)}
+#landing-video-container video.af-landing-video{object-position:78% center;height:75vh!important;height:75svh!important}
+.harvest header{padding:14px 0}
+.harvest a.h-brand{font-size:17px;gap:5px}
+.harvest .h-brand img{width:35px;height:35px}
+html body #landing-video-container .harvest #landing-auth-btn{padding:0 16px!important}
+.harvest main{flex-direction:column;align-items:stretch;padding:19vh 0 28px;gap:34px}
+.harvest h1{font-size:clamp(44px,13vw,78px);margin:15px 0 18px}
+.harvest section p{font-size:16px;margin-bottom:22px}
+.harvest .h-actions button{flex:1 1 150px;min-width:0;height:51px;gap:8px;padding:0 9px}
+.harvest aside{align-self:stretch;flex:auto}
+.harvest footer,.harvest footer div{flex-wrap:wrap;gap:14px}
+.harvest footer{padding:16px 0 70px}
+.harvest #afHowWorks{position:absolute;top:76px;left:6vw;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.harvest button,.harvest a{transition:none!important;transform:none!important}#landing-video-container video{display:none!important}#landing-video-container.af-landing-stage{background:#111215 url(fundo_poster.jpg) 72% center/cover!important}}
+
+#landing-video-container .harvest main{position:static!important;display:flex!important;max-width:none!important;min-width:0!important;margin:0!important;height:auto!important;overflow:visible!important}
+html body #landing-video-container.af-landing-stage {top:0;right:0;bottom:0;left:0;width:100%;height:100%;box-sizing:border-box}
+#landing-video-container .harvest{box-sizing:border-box;width:100%}
+#landing-video-container video.af-landing-video{top:0;left:0}
+html body #landing-video-container .harvest #landing-auth-btn{min-width:90px!important;border:0!important;color:#121316!important}
+.harvest nav button+button{margin-left:5px}
+.harvest main section{padding:0;margin:0;min-height:0;max-width:100%}
+.harvest .h-item small{margin-left:5px}
+@media(max-width:800px){
+.harvest nav{gap:4px}
+.harvest nav button+button{margin-left:3px}
+html body #landing-video-container .harvest #landing-auth-btn{min-width:66px!important;padding:0 10px!important}
+.harvest main section{margin-bottom:18px}
+.harvest main{padding-top:19vh;padding-top:19svh}
+}
+#landing-video-container .harvest aside strong{color:#17191e!important}
+.harvest footer div{gap:0}
+.harvest footer div>*+*{margin-left:16px}
+.harvest .h-actions{gap:0;margin:-5px}
+.harvest .h-actions button{margin:5px}
+.harvest .h-actions svg{margin:0 4px}
+@media(max-width:800px){
+.harvest .h-actions button{gap:3px}
+.harvest main{padding:19vh 0 28px;padding-top:19svh}
+.harvest .h-price{font-size:13px}
+}
+
+:root{--af26-bg:#101113;--af26-panel:#161719;--af26-card:#1e1f21;--af26-card-2:#252628;--af26-green:#00e0d8;--af26-green-2:#ecfeff;--af26-text:#fafafa;--af26-muted:#a4a6ab}
+html body #af-chatbot-toggle.af-assistant-toggle.af-help-draggable{background:#151619ed!important;border-color:#ffffff38!important;color:white!important;box-shadow:0 6px 20px #0003!important}
+html body #af-chatbot-toggle.af-assistant-toggle>img{background:transparent!important}
+.harvest .h-actions button:first-child:hover{color:#101114}
+.harvest .h-actions button:nth-child(2):hover{color:white}
+html body #af-chatbot-toggle.af-assistant-toggle.af-help-draggable,html body #af-chatbot-toggle.af-assistant-toggle.af-help-draggable:before,html body:not(.app-mode) #afRevealDivider.af-reveal-divider span{filter:grayscale(1)!important}
+#nfce-modal .receipt-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+#nfce-modal .receipt-choices button{font:700 15px/1.4 Manrope,sans-serif;cursor:pointer;min-height:66px;border:1px solid #555860;border-radius:18px;background:#18191c;color:#fff;transition:transform .18s ease}
+#nfce-modal .receipt-choices button:active{transform:scale(.96)}
+#nfce-modal .receipt-choices small{display:block;font-size:12px;color:#d8d8db}
+#nfce-modal .receipt-choices input{display:none}
+#nfce-modal .af-fiscal-camera{min-height:180px;height:26vh;background:#18191c}
+#nfce-modal .nfce-shell{max-height:94vh;overflow:auto}
+body.nfce-lock #afGlobalReveal,body.nfce-lock #sync-badge,body.nfce-lock #af-chatbot-toggle{display:none!important}
+#nfce-modal .nfce-review-footer{background:#17191b!important;box-shadow:none!important}
+#nfce-modal .nfce-product strong{margin-right:8px}

@@ -1,0 +1,106 @@
+/* Alimente Fácil */
+#landing-video-container{--citrus:#ffb36b}
+#landing-video-container .groceries{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:52% center;transition:filter .35s}
+body.landing-lua-mode #landing-video-container .groceries,body.lua-mode #landing-video-container .groceries{filter:brightness(.55)}
+#landing-video-container .harvest{color:#fffcf7;background:linear-gradient(90deg,#110e0b96,#100b0638 52%,transparent 70%),linear-gradient(#0f09047d,transparent 25%,transparent 70%,#0f0d0ac2);padding:0 6.8vw}
+.harvest .h-brand svg{width:31px;height:31px;color:var(--citrus)}
+.harvest nav{background:#1714108c;border:1px solid #ffffff2b;border-radius:45px;padding:4px 5px 4px 24px;backdrop-filter:blur(20px)}
+.harvest header{border:none}
+.harvest nav #landing-theme-toggle{background:transparent!important;border:none!important;box-shadow:none!important}
+.harvest .h-label{color:#ffc58d;font-size:11px;letter-spacing:.19em}
+.harvest .h-label:before{margin-right:7px;width:26px}
+.harvest h1{font-size:clamp(60px,6.7vw,114px);letter-spacing:-.07em;margin:26px 0 25px}
+.harvest h1 em{color:#ffd0a2;font-size:1.12em;letter-spacing:-.057em}
+.harvest section p{max-width:24em;color:#eeeae4;font-size:clamp(16px,1.35vw,20px);line-height:1.6}
+.harvest .h-actions button:first-child,.mesa-hero button{background:#ffb36b;color:#281708;box-shadow:0 8px 24px #100a042e}
+.harvest .h-actions button:first-child:hover,.mesa-hero button:hover{background:#ffca94}
+.harvest .h-actions button:nth-child(2){background:#ffffff0c;border-color:#fff5;color:white}
+.harvest .h-price{font-size:13px;color:#ccc6bf}
+.harvest .h-price strong{color:white}
+.harvest aside[hidden]{display:none!important}
+.harvest aside{box-shadow:0 10px 40px #0003}
+.harvest .h-top b{background:#ffdbb6}
+.harvest footer{font-weight:600;letter-spacing:.01em}
+.harvest footer a{padding:10px 0}
+#landing-video-container .harvest footer a:hover{color:var(--citrus)}
+html body #afContactModal .af-contact-dialog{background:#201e1c!important;color:white;border:1px solid #fff3!important}
+#afContactModal .af-contact-glow{display:none}
+#afContactModal a{color:#ffd0a2!important;font-weight:600;overflow-wrap:anywhere}
+#afContactModal .af-contact-submit{background:#ffb36b!important;color:#241710!important}
+html body #afContactModal .af-contact-heading h2{letter-spacing:-.045em!important;color:#fff!important}
+html body #afContactModal .af-contact-heading p{display:block!important}
+html body.app-mode .app-main-content,html body.app-mode .modules-area,html body.app-mode #module-inicio{background:#101011!important}
+html body.app-mode .app-sidebar,html body.app-mode .main-header{background:#161617!important;border-color:#ffffff12!important}
+html body.app-mode .main-nav button.nav-item.active{color:#ffbf82!important;background:#ffb36b15!important;border-color:#ffb36b45!important}
+html body.app-mode .sidebar-header-logo span{font:750 17px Manrope,Arial!important;letter-spacing:-.5px!important;color:#fff!important}
+html body.app-mode .sidebar-header-logo span+span{color:#ffbb79!important}
+.mesa-home{max-width:1100px;margin:auto;padding:clamp(18px,3vw,42px) clamp(14px,3vw,42px) 150px;color:#fcfaf7;text-align:left;font:500 15px Manrope,Arial,sans-serif}
+#module-inicio .mesa-home h2{font:700 clamp(26px,3vw,42px)/1.15 Manrope,Arial,sans-serif;color:#fff;letter-spacing:-.055em;margin:0 0 22px}
+.mesa-home .mesa-hero{background:linear-gradient(90deg,#0d0b09e6,#0e0a0666 54%,transparent 87%),url(fundo_poster.jpg) 60% 53%/cover;min-height:0;position:relative;padding:clamp(24px,3vw,43px);border-radius:24px;border:1px solid #fff2;overflow:hidden}
+#module-inicio .mesa-hero h3{font:750 clamp(21px,2.2vw,31px)/1.2 Manrope,Arial;letter-spacing:-.05em;margin:0;color:white}
+.mesa-hero p{margin:8px 0 19px;color:#e4dbd1}
+.mesa-hero button{display:inline-flex;align-items:center;font:750 15px Manrope,Arial;border:0;border-radius:30px;padding:13px 21px;cursor:pointer}
+.mesa-home svg{width:23px;height:23px;margin-right:10px}
+.mesa-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:20px}
+.mesa-links button{background:#1c1c1e;color:#fff;position:relative;display:flex;flex-direction:column;align-items:flex-start;border:1px solid #ffffff16;border-radius:20px;padding:22px;cursor:pointer;text-align:left}
+.mesa-links button:after{position:absolute;content:'↗';right:19px;top:16px;font-size:19px;color:#999}
+.mesa-links button svg{color:#ffc083;margin:0 0 15px}
+.mesa-links span{font:700 18px Manrope,Arial;letter-spacing:-.035em}
+.mesa-links small{font:500 13px Manrope,Arial;color:#b9b9bd;margin-top:5px}
+.mesa-links button:hover{background:#29282a;border-color:#ffca9480;transform:translateY(-2px)}
+.mesa-home button{transition:transform .22s,background .22s,border-color .22s}
+.mesa-home button:active{transform:scale(.97)}
+html body #nfce-modal .nfce-shell{background:#19191b!important;color:#fff!important;border:1px solid #ffffff21}
+#nfce-modal .nfce-stage{color:#fbf9f6}
+#nfce-modal .nfce-stage .nfce-status{color:#ddd!important;line-height:1.5}
+#nfce-modal .nfce-stage .nfce-status.is-error{color:#ffbaa8!important}
+#nfce-modal .af-camera-placeholder strong,#nfce-modal .af-camera-placeholder small{color:#fff!important}
+html body #nfce-modal .nfce-primary,html body #nfce-modal .nfce-progress .is-active b{color:#24170c!important;background:#ffb36b!important}
+html body #nfce-modal .nfce-header h2,html body #nfce-modal .nfce-review-heading h3,html body #nfce-modal .nfce-review-heading p,html body #nfce-modal .nfce-header small,html body #nfce-modal .nfce-progress span,html body #nfce-modal .nfce-coverage,html body #nfce-modal .af-key-form label{color:#e8e5e1!important}
+#nfce-modal .receipt-choices small{color:#ffca94}
+@media(max-width:800px){
+ #landing-video-container .groceries{height:52vh;height:52svh;object-position:91% 54%}
+ #landing-video-container .harvest{background:linear-gradient(#0c0905a1,transparent 120px,#11100f22 20vh,#11100fe0 36vh,#11100f 51vh);padding:0 6vw}
+ .harvest nav{padding:0;background:none;border:none;backdrop-filter:none}
+ .harvest a.h-brand{font-size:19px;letter-spacing:-.9px}
+ .harvest .h-brand svg{height:26px;width:26px}
+ .harvest #afHowWorks{top:75px;left:6vw;border:1px solid #ffffff40;padding:0 13px;background:#16131299;min-height:36px}
+ .harvest main{padding:23vh 0 10px;padding-top:23svh;gap:12px;justify-content:center}
+ .harvest .h-label{font-size:10px}
+ .harvest h1{font-size:clamp(43px,13.2vw,76px);margin:17px 0 19px}
+ .harvest section p{font-size:16px;margin-bottom:22px}
+ .harvest .h-actions button{font-size:14px;flex-basis:146px;min-height:52px;gap:3px}
+ .harvest .h-price{font-size:12px}
+ .harvest footer{font-size:12px;padding-bottom:85px}
+ .mesa-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:13px}
+ .mesa-links button{padding:16px}
+ .mesa-links span{font-size:16px}
+ .mesa-home .mesa-hero{padding:22px 16px;background-position:54% center}
+ .mesa-hero p{font-size:13px;max-width:155px;line-height:1.4}
+ .mesa-hero h3{max-width:165px}
+ .mesa-home{padding:20px 12px 165px}
+}
+@media(max-width:365px){.harvest .h-actions button{flex-basis:100%}.harvest a.h-brand{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.mesa-home button{transition:none!important;transform:none!important}}
+.mesa-links button:after{content:"";width:8px;height:8px;border-top:1.6px solid;border-right:1.6px solid;transform:rotate(45deg);top:24px}
+.nfce-lock #afGlobalReveal,.nfce-lock #sync-badge,.nfce-lock #af-chatbot-toggle{display:none!important}
+html body.app-mode #afGlobalReveal #afRevealDivider span{background:#201d19!important;border-color:#ffffff30!important;box-shadow:none!important}
+.harvest nav{gap:18px!important}
+html body.nfce-lock #nfce-modal.is-open{position:fixed!important;display:flex!important;inset:0!important;align-items:center!important;justify-content:center!important;z-index:2147483647!important}
+html body.nfce-lock #nfce-modal .nfce-backdrop{background:#080604ba!important;backdrop-filter:blur(7px)}
+html body.nfce-lock #nfce-modal .nfce-shell{margin:0!important;max-height:94vh!important;max-height:94dvh!important;overflow-y:auto!important}
+html body.nfce-lock #nfce-modal .nfce-header,html body.nfce-lock #nfce-modal .nfce-product,html body.nfce-lock #nfce-modal .af-name-mode,html body.nfce-lock #nfce-modal .nfce-summary{background:#252527!important}
+html body.nfce-lock #nfce-modal .nfce-icon-button{color:white!important;font:25px Arial!important}
+html body.nfce-lock #nfce-modal .nfce-brand>span,html body.nfce-lock #nfce-modal .af-key-form button{background:#ffb36b!important;color:#24170c!important}
+html body.nfce-lock #afGlobalReveal,html body.nfce-lock #af-chatbot-toggle.af-assistant-toggle,html body.nfce-lock #sync-badge{visibility:hidden!important}
+@media(max-width:600px){html body.nfce-lock #nfce-modal.is-open{align-items:flex-end!important}}
+html body.nfce-lock #nfce-modal.is-open,html body.nfce-lock #nfce-modal .nfce-backdrop{top:0!important;left:0!important;width:100%!important;height:100%!important;box-sizing:border-box!important}
+html body.nfce-lock #nfce-modal .nfce-shell{box-sizing:border-box!important}
+html body.nfce-lock #nfce-modal .nfce-progress,html body.nfce-lock #nfce-modal .af-fiscal-camera,html body.nfce-lock #nfce-modal .af-key-form input{background:#1e1e21!important}
+html body.nfce-lock #nfce-modal .af-fiscal-camera:not(.is-live) .af-scan-frame,html body.nfce-lock #nfce-modal .af-camera-placeholder>span{display:none!important}
+html body.nfce-lock #nfce-modal .af-camera-placeholder{background:radial-gradient(circle,#35312c,#161518)!important}
+html body.nfce-lock #nfce-modal .af-key-form button{font:bold 22px Arial!important}
+html body.nfce-lock #nfce-modal .nfce-brand{gap:12px!important}
+html body.nfce-lock #nfce-modal .nfce-brand>span{flex-shrink:0!important}
+html body.nfce-lock #nfce-modal .nfce-brand>div{padding-left:6px}
+html body.nfce-lock #nfce-modal .nfce-review-heading,html body.nfce-lock #nfce-modal .nfce-stage[data-nfce-stage="review"]>div:first-child{filter:grayscale(1)}

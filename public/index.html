@@ -3,33 +3,28 @@
 
 <html lang="pt-br">
 <head>
-<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-MJGVLT9S16"></script>
-<script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-MJGVLT9S16');
-    </script>
 <meta charset="utf-8"/>
-<title>Alimente Fácil | Compras, despensa e receitas em um só app</title>
+<link rel="icon" href="/icone-192.png?v=10"><link rel="apple-touch-icon" sizes="180x180" href="/icone-180.png?v=10">
+<link rel="manifest" href="/manifest.webmanifest?v=10">
+<script src="tema.js"></script>
+<script src="cozinha.js?v=10" defer></script>
+<title>Alimente Fácil · Prévia conectada</title>
+<script src="preview.js"></script>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<meta content="#10251b" name="theme-color"/>
+<meta content="#111214" name="theme-color"/>
 <meta content="Organize listas de compras, controle a despensa, planeje refeições e reduza desperdícios com o Alimente Fácil. Teste grátis por 7 dias sem cartão." name="description"/>
 <meta content="Alimente Fácil" name="author"/>
-<meta content="index, follow, max-image-preview:large" name="robots"/>
+<meta content="noindex,nofollow" name="robots"/>
 <link href="https://www.alimentefacil.com.br/" rel="canonical"/>
 <meta content="Alimente Fácil | Sua cozinha organizada" property="og:title"/>
 <meta content="Listas de compras, despensa, receitas, planejamento semanal e economia em uma experiência simples e premium." property="og:description"/>
 <meta content="website" property="og:type"/>
 <meta content="https://www.alimentefacil.com.br/" property="og:url"/>
-<meta content="https://www.alimentefacil.com.br/icons/icon-512x512.png" property="og:image"/>
+<meta content="/icone-512.png?v=10" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Alimente Fácil | Sua cozinha organizada" name="twitter:title"/>
 <meta content="Organize compras, despensa, receitas e planejamento semanal. Teste grátis por 7 dias sem cartão." name="twitter:description"/>
-<link href="manifest.webmanifest" rel="manifest"/>
-<link href="/icons/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
-<link href="/icons/favicon-64.png" rel="icon" sizes="64x64" type="image/png"/>
+
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Orbitron:wght@400;500;600;700&amp;family=Sora:wght@500;600;700;800&amp;family=Roboto+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
@@ -66,102 +61,63 @@
   }
 }
 </script>
+<link rel="stylesheet" href="harvest.css?v=5"/>
+<link rel="stylesheet" href="mesa.css"><link rel="stylesheet" href="cozinha.css"><link rel="stylesheet" href="cafe.css"><link rel="stylesheet" href="brisa.css">
 </head>
-<body>
+<body><style>
+#sync-badge:not([hidden]){display:block;position:fixed;z-index:10010;bottom:calc(84px + env(safe-area-inset-bottom));right:15px;border:1px solid #565961;background:#18191c;color:#fafafa;border-radius:22px;padding:9px 13px;font:600 12px/1.35 Arial;max-width:64vw;cursor:pointer}
+body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
+#login-view .form-footer-text{display:none!important}
+</style>
 <div aria-label="Apresentação do Alimente Fácil" class="af-landing-stage" id="landing-video-container">
-<video autoplay="" class="af-landing-video" id="afLandingVideo" loop="" muted="" playsinline="" poster="fundo_poster.jpg" preload="metadata" src="fundo.mp4"></video>
-<div aria-hidden="true" class="af-video-shade"></div>
-<header class="af-minimal-header">
-<a aria-label="Alimente Fácil" class="af-minimal-brand" data-af-go-landing="" href="#inicio">
-<img alt="" height="46" src="logo-af-transparent.png" width="46"/>
-<span class="af-brand-copy"><strong><span>ALIMENTE</span><span>FÁCIL</span></strong></span>
-</a>
-
-<div class="af-top-controls">
-<a aria-label="Instagram @alimentefacil" class="af-top-icon af-instagram" href="https://www.instagram.com/alimentefacil" rel="noopener" target="_blank" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-<a aria-label="TikTok @alimentefacil" class="af-top-icon af-tiktok" href="https://www.tiktok.com/@alimentefacil" rel="noopener" target="_blank" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-<button aria-label="Enviar e-mail" class="af-top-icon af-email" id="afContactOpen" title="Contato por e-mail" type="button"><i class="fa-regular fa-envelope"></i></button>
-<button aria-label="Alternar entre modo claro e escuro" aria-pressed="false" class="af-top-icon af-theme-icon" id="landing-theme-toggle" title="Alternar aparência" type="button"><span aria-hidden="true" class="af-theme-glyph"></span></button>
-<button aria-label="Entrar ou acessar sua conta" class="af-power-button" id="landing-auth-btn" title="Entrar" type="button"><i aria-hidden="true" class="fa-solid fa-power-off"></i></button>
-</div></header>
-<aside aria-live="polite" class="af-landing-moment">
-<div class="af-landing-moment-line" aria-hidden="true"></div>
-<div class="af-brand-moment"><span id="afMomentGreeting">Bom dia</span><b id="afMomentClock">00:00</b><i aria-hidden="true" class="fa-solid fa-sun" id="afMomentIcon"></i></div>
-<em id="afMomentVerse">“O Senhor é bom.” — Salmos 100:5</em>
-</aside>
-<main class="af-one-screen-home" id="inicio">
-<section aria-labelledby="afHomeTitle" class="af-home-copy">
-<p class="af-brand-slogan">Menos trabalho. Mais clareza.</p>
-<p class="af-greeting" id="afLandingGreeting">Sua compra já sabe o caminho.</p>
-<h1 id="afHomeTitle"><span>Da nota.</span><br/><em>À rotina.</em></h1>
-<p class="af-home-subtitle">Leia o QR da nota. A CozIA organiza o restante.</p>
-<div class="af-home-actions">
-<button class="af-primary-cta" data-af-start-trial="" type="button">Começar agora <i class="fa-solid fa-arrow-right"></i></button>
-<button class="af-nfce-entry" data-nfce-open="" type="button" aria-label="Ler uma nota fiscal">
-<span class="af-nfce-entry-icon"><i class="fa-solid fa-qrcode" aria-hidden="true"></i></span>
-<span><strong>Ler nota fiscal</strong><small>Escaneie o QR ou digite a chave de 44 números.</small></span>
-<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-</button>
-<div class="af-price-compact" aria-label="Plano por R$ 9,90 ao mês, com 7 dias grátis e sem cartão"><strong>R$ 9,90<small>/mês</small></strong><span>7 dias grátis · 1 nota fiscal · sem cartão</span></div>
+<video id="filme" class="groceries" poster="fundo_poster.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+<div class="harvest">
+<header>
+<a href="#h-main" data-af-go-landing class="h-brand"><img width="38" height="38" src="marca.svg?v=10" alt=""><b>Alimente <em>Fácil</em></b></a>
+<nav>
+<button id="afHowWorks">Como funciona</button>
+<button id="afContactOpen">Contato</button>
+<button id="landing-theme-toggle" aria-label="Alternar iluminação"></button>
+<button id="landing-auth-btn" aria-label="Entrar"></button>
+</nav>
+</header>
+<main id="h-main">
+<section>
+<span hidden id="sync-label"></span>
+<h1>Do mercado<br><em>à mesa.</em></h1>
+<p>Transforme a nota da compra em uma despensa organizada. Depois, escolha o que cozinhar.</p>
+<div class="h-actions">
+<button data-nfce-open><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 14v3h3v4h3m0-7v1m-7 6h.5"/></svg>Ler nota fiscal</button>
+<button data-install id="install-hero">Instalar app</button>
+<button data-af-start-trial id="open-panel-preview">Meu painel<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
 </div>
-<div aria-label="Benefícios do Alimente Fácil" class="af-home-benefits">
-<span><i class="fa-solid fa-qrcode" aria-hidden="true"></i> Leia a nota</span>
-<span><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Organize a despensa</span>
-<span><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Entenda seus gastos</span>
-</div>
+<button id="film-toggle" aria-label="Pausar vídeo">Pausar vídeo</button>
+<div class="h-price">Painel grátis. 1 nota nos primeiros 7 dias. Premium por R$ 9,90/mês.</div>
 </section>
 </main>
-<footer class="af-minimal-footer"><div class="af-footer-primary"><button class="af-how-link" id="afHowWorks" type="button">Como funciona</button><button class="af-footer-contact" id="afFooterContact" type="button">Contato</button></div><nav aria-label="Links institucionais" class="af-legal-links"><a href="/termos.html">Termos de uso</a><a href="/politica-de-privacidade.html">Privacidade</a></nav></footer>
+<footer>
+<div><button id="more-info">Como funciona</button><button id="afFooterContact">Contato</button><a href="https://www.alimentefacil.com.br/termos.html">Termos de uso</a><a href="https://www.alimentefacil.com.br/politica-de-privacidade.html">Privacidade</a></div>
+<div><a href="https://www.instagram.com/alimentefacil" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@alimentefacil" target="_blank" rel="noopener">TikTok</a></div>
+</footer>
 </div>
-<div aria-label="Arraste para alternar entre a apresentação e o painel" class="af-global-reveal" id="afGlobalReveal">
-<div aria-hidden="true" class="af-reveal-divider" id="afRevealDivider"><span><i aria-hidden="true"></i></span></div>
-<input aria-label="Arraste para abrir o painel do Alimente Fácil" class="af-reveal-range" id="afRevealRange" max="100" min="0" type="range" value="99"/>
-<div class="af-reveal-hint" id="afRevealHint"><i class="fa-solid fa-arrow-left"></i> Abrir painel</div>
+
 </div>
 <div aria-hidden="true" class="af-info-modal af-blog-modal" id="afHowModal">
-<div aria-labelledby="afHowTitle" aria-modal="true" class="af-blog-shell" role="dialog">
-<button aria-label="Fechar" class="af-info-close" data-af-close-info="" type="button"><i class="fa-solid fa-xmark"></i></button>
-<header class="af-blog-hero">
-<span class="af-info-eyebrow">CONHEÇA O ALIMENTE FÁCIL</span>
-<h2 id="afHowTitle">Sua cozinha entende o que você precisa.</h2>
-<p>O Alimente Fácil conecta compras, despensa, validade e planejamento em uma rotina mais leve. Você enxerga o que tem, compra melhor e decide o que preparar sem depender da memória.</p>
-<div class="af-blog-hero-pills"><span><i class="fa-regular fa-credit-card"></i> Sem cartão</span><span><i class="fa-regular fa-clock"></i> 7 dias grátis</span><span><i class="fa-solid fa-mobile-screen"></i> Instala como app</span></div>
-</header>
-<section class="af-blog-manifesto">
-<div><span class="af-info-eyebrow">UMA ROTINA MAIS CLARA</span><h3>Do mercado à mesa, tudo conversa.</h3></div>
-<p>A lista mostra o que falta. A despensa revela o que já existe. As validades ajudam a escolher o que usar primeiro. O planejador transforma tudo isso em refeições possíveis para sua semana.</p>
-</section>
-<section class="af-blog-story">
-<article><i class="fa-solid fa-basket-shopping"></i><div><h3>Compras sem repetição</h3><p>Consulte o que já está em casa antes de colocar novos produtos no carrinho.</p></div></article>
-<article><i class="fa-solid fa-box-open"></i><div><h3>Despensa visível</h3><p>Organize quantidades, categorias e datas de validade em um só lugar.</p></div></article>
-<article><i class="fa-solid fa-hourglass-half"></i><div><h3>Use primeiro</h3><p>Veja quais itens merecem prioridade e reduza alimentos esquecidos.</p></div></article>
-<article><i class="fa-solid fa-utensils"></i><div><h3>Refeições planejadas</h3><p>Monte a semana aproveitando melhor o que você já comprou.</p></div></article>
-<article><i class="fa-solid fa-list-check"></i><div><h3>Listas conectadas</h3><p>Crie listas práticas e leve sua organização para o supermercado.</p></div></article>
-<article><i class="fa-solid fa-chart-line"></i><div><h3>Economia percebida</h3><p>Acompanhe hábitos e visualize onde sua cozinha pode gastar melhor.</p></div></article>
-</section>
-<section class="af-blog-flow">
-<div class="af-blog-flow-copy"><span class="af-info-eyebrow">COMO COMEÇAR</span><h3>Cadastro simples. Uso imediato.</h3><p>Crie sua conta com e-mail e senha. Seu período gratuito começa automaticamente e você entra no painel completo, sem cadastrar cartão.</p></div>
-<div class="af-blog-flow-steps"><span><b>01</b> Crie sua conta</span><span><b>02</b> Conheça o painel</span><span><b>03</b> Organize sua cozinha</span></div>
-</section>
-<section aria-labelledby="afCalcTitle" class="af-blog-calculator">
-<div class="af-calc-copy"><span class="af-info-eyebrow">SIMULADOR DE ECONOMIA</span><h3 id="afCalcTitle">Quanto pode estar escapando da sua cozinha?</h3><p>Ajuste seu gasto mensal e uma estimativa de desperdício. O resultado é ilustrativo, mas mostra como pequenas mudanças podem ganhar escala ao longo do ano.</p></div>
-<div class="af-calc-card">
-<label><span>Gasto mensal com mercado</span><strong id="afSpendValue">R$ 1.200</strong><input id="afSpendRange" max="5000" min="300" step="50" type="range" value="1200"/></label>
-<label><span>Desperdício estimado</span><strong id="afWasteValue">12%</strong><input id="afWasteRange" max="35" min="3" step="1" type="range" value="12"/></label>
-<div class="af-calc-result"><small>Economia potencial por ano</small><strong id="afAnnualSaving">R$ 1.728</strong><span id="afMonthlySaving">aproximadamente R$ 144 por mês</span></div>
-</div>
-</section>
-<section class="af-blog-faq"><span class="af-info-eyebrow">DÚVIDAS RÁPIDAS</span><details open><summary>Preciso informar cartão?</summary><p>Não. O teste de 7 dias começa após o cadastro com e-mail e senha.</p></details><details><summary>Funciona no celular?</summary><p>Sim. O Alimente Fácil funciona no navegador e pode ser instalado como aplicativo.</p></details><details><summary>O que acontece depois do teste?</summary><p>Você escolhe se deseja continuar. Nenhuma cobrança automática é feita sem uma contratação.</p></details></section>
-<section class="af-blog-final"><span class="af-info-eyebrow">AGORA É COM VOCÊ</span><h3>Comece quando quiser.</h3><p>Explore todos os recursos por 7 dias. Sem cartão e sem compromisso.</p><button class="af-primary-cta" data-af-start-trial="" type="button">Começar gratuitamente <i class="fa-solid fa-arrow-right"></i></button></section>
-</div>
-</div>
+<section class="cafe-guide" role="dialog" aria-modal="true" aria-labelledby="afHowTitle">
+<button aria-label="Fechar" class="af-info-close" data-af-close-info type="button">×</button>
+<h2 id="afHowTitle">Como funciona</h2>
+<ol><li><strong>Leia a nota da compra</strong><p>Use a câmera, escolha uma foto do QR Code ou importe o XML da NFC-e.</p></li>
+<li><strong>Confira os produtos</strong><p>Revise os preços e as quantidades. Selecione só o que vai para a despensa.</p></li>
+<li><strong>Planeje a semana</strong><p>Escolha receitas e anote na lista o que ainda falta comprar.</p></li></ol>
+<button class="cafe-action" id="guide-scan">Ler nota fiscal</button>
+</section></div>
 <div aria-hidden="true" class="af-info-modal" id="afContactModal">
 <div aria-labelledby="afContactTitle" aria-modal="true" class="af-info-dialog af-contact-dialog" role="dialog">
 <div class="af-contact-glow" aria-hidden="true"></div>
-<button aria-label="Fechar" class="af-info-close" data-af-close-info="" type="button"><i class="fa-solid fa-xmark"></i></button>
+<button aria-label="Fechar" class="af-info-close" data-af-close-info="" type="button">×</button>
 <div class="af-contact-heading">
 <span class="af-contact-icon"><i class="fa-regular fa-paper-plane"></i></span>
-<div><span class="af-info-eyebrow">CONTATO DIRETO</span><h2 id="afContactTitle">Vamos conversar?</h2><p>Envie sua mensagem por aqui. Ela será entregue diretamente ao Alimente Fácil.</p></div>
+<div><span class="af-info-eyebrow">CONTATO DIRETO</span><h2 id="afContactTitle">Fale com a gente</h2><p><a href="mailto:contato@alimentefacil.com.br">contato@alimentefacil.com.br</a></p></div>
 </div>
 <form id="afContactForm" novalidate>
 <div class="af-contact-grid">
@@ -170,10 +126,10 @@
 </div>
 <label><span>Sua mensagem</span><textarea name="message" placeholder="Conte pra gente como podemos ajudar..." required rows="5"></textarea></label>
 <div class="af-contact-actions">
-<button class="af-primary-cta af-contact-submit" type="submit"><span>Enviar mensagem</span><i class="fa-solid fa-arrow-right"></i></button>
+<button class="af-primary-cta af-contact-submit" type="submit"><span>Abrir meu e-mail</span><i class="fa-solid fa-arrow-right"></i></button>
 <span class="af-contact-status" id="afContactStatus" aria-live="polite"></span>
 </div>
-<p class="af-contact-note"><i class="fa-solid fa-lock"></i> Seus dados serão usados apenas para responder esta mensagem.</p>
+<p class="af-contact-note"><i class="fa-solid fa-lock"></i> Revise e envie a mensagem no seu aplicativo de e-mail.</p>
 </form>
 </div>
 </div>
@@ -236,11 +192,11 @@
 <div class="nfce-backdrop" data-nfce-close=""></div>
 <section class="nfce-shell" role="dialog" aria-modal="true" aria-labelledby="nfce-title">
 <header class="nfce-header">
-<div class="nfce-brand"><span><i class="fa-solid fa-sparkles"></i></span><div><small>COZIA ORGANIZA</small><h2 id="nfce-title">Sua compra, direto para a despensa.</h2></div></div>
-<button class="nfce-icon-button" data-nfce-close="" type="button" aria-label="Fechar leitor"><i class="fa-solid fa-xmark"></i></button>
+<div class="nfce-brand"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 21V3h14v18l-4-2-3 2-3-2zM8 8h8M8 12h6"/></svg></span><div><small>COZIA ORGANIZA</small><h2 id="nfce-title">Sua compra, direto para a despensa.</h2></div></div>
+<button class="nfce-icon-button" data-nfce-close="" type="button" aria-label="Fechar leitor">×</button>
 </header>
 <div class="nfce-progress" aria-label="Etapas da importação">
-<span class="is-active" data-nfce-step-dot="scan"><b>1</b> Ler QR</span><i></i><span data-nfce-step-dot="review"><b>2</b> Conferir</span><i></i><span data-nfce-step-dot="done"><b>3</b> Guardar</span>
+<span class="is-active" data-nfce-step-dot="scan"><b>1</b> Identificar</span><i></i><span data-nfce-step-dot="review"><b>2</b> Conferir</span><i></i><span data-nfce-step-dot="done"><b>3</b> Guardar</span>
 </div>
 <div class="nfce-stage is-active" data-nfce-stage="scan">
 <div class="af-fiscal-camera"><video id="af-fiscal-video" playsinline muted></video><div class="af-scan-frame"><i></i><i></i><i></i><i></i></div><div class="af-camera-placeholder"><span><i class="fa-solid fa-qrcode"></i></span><strong>Leia o QR Code da NFC-e</strong><small>Nenhuma imagem é armazenada.</small></div></div>
@@ -280,11 +236,11 @@
 <div aria-labelledby="auth-modal-title" aria-modal="true" class="modal-box auth-modal-content" role="dialog">
 <div class="modal-header">
 <button aria-label="Fechar modal" class="icon-button close-btn" data-modal-close="auth-modal"><i aria-hidden="true" class="fa-solid fa-times"></i></button>
-<h3 id="auth-modal-title">Acessar Painel</h3>
+<img width="37" height="37" src="marca.svg?v=10" alt=""><h3 id="auth-modal-title">Entrar</h3>
 </div>
 <div class="modal-body">
 <div class="auth-form-container active" id="login-view">
-<form id="login-form">
+<form id="login-form"><p style="font-size:13px;line-height:1.45;color:#dddfe2;margin-bottom:15px">Use sua conta do Alimente Fácil. As mudanças desta prévia ficam só nesta aba.</p>
 <div class="form-group"><label for="login-email">Email</label><input autocomplete="email" id="login-email" required="" type="email"/></div>
 <div class="form-group"><label for="login-password">Senha</label><input autocomplete="current-password" id="login-password" required="" type="password"/></div>
 <button class="btn btn-primary" style="width:100%; margin-top: 1rem;" type="submit">Entrar</button>
@@ -299,7 +255,7 @@
 <div class="form-group"><label for="signup-password">Senha</label><input autocomplete="new-password" id="signup-password" minlength="8" required="" type="password"/></div>
 <label class="terms-check" for="signup-terms" style="display:flex; gap:.6rem; align-items:flex-start; margin-top:.75rem; font-size:.92rem; line-height:1.45; color:var(--glass-text-secondary);">
 <input id="signup-terms" required="" style="margin-top:.2rem;" type="checkbox"/>
-<span>Ao criar a conta, eu concordo com os <a href="/termos.html" rel="noopener" target="_blank">Termos de Uso</a> e com a <a href="/politica-de-privacidade.html" rel="noopener" target="_blank">Política de Privacidade</a>.</span>
+<span>Ao criar a conta, eu concordo com os <a href="https://www.alimentefacil.com.br/termos.html" rel="noopener" target="_blank">Termos de Uso</a> e com a <a href="https://www.alimentefacil.com.br/politica-de-privacidade.html" rel="noopener" target="_blank">Política de Privacidade</a>.</span>
 </label>
 <button class="btn btn-primary" style="width:100%; margin-top: 1rem;" type="submit">Criar conta e acessar o painel</button>
 </form>
@@ -352,8 +308,7 @@
 <aside class="app-sidebar">
 <div class="sidebar-header">
 <button aria-label="Voltar para a página inicial" class="sidebar-header-logo af-panel-brand-home" data-af-go-landing="" type="button">
-<span>ALIMENTE</span>
-<span>FÁCIL</span>
+<img width="38" height="38" src="marca.svg?v=10" alt=""><b>Alimente <em>Fácil</em></b>
 </button>
 </div>
 <nav aria-label="Navegação principal do painel" class="main-nav">
@@ -366,20 +321,23 @@
 <button class="nav-item" data-module="analises"><i aria-hidden="true" class="fa-solid fa-chart-line"></i><span>Análises</span></button>
 <button class="nav-item" data-module="configuracoes"><i aria-hidden="true" class="fa-solid fa-sliders"></i><span>Configurações</span></button>
 </nav>
-<div class="sidebar-footer">
+<button id="sync-badge" type="button" hidden></button><div class="sidebar-footer"><button data-install>Instalar app</button>
 <button aria-label="Sair da conta" class="icon-button" id="logout-btn" title="Sair"><i aria-hidden="true" class="fa-solid fa-power-off"></i></button>
 </div>
 </aside>
 <main class="app-main-content">
 <header class="main-header">
-<div class="header-left">
+<div class="header-left"><button class="af-mini" data-module-target="inicio" aria-label="Início"><img src="marca.svg?v=10" width="34" height="34" alt=""></button>
 <button aria-label="Alternar menu lateral" class="icon-button" id="menu-toggle-btn" title="Menu"><i aria-hidden="true" class="fa-solid fa-bars"></i></button>
 </div>
-<div class="header-actions">
+<div class="header-actions"><button aria-label="Conversar com a CozIA" class="coz-trigger" aria-controls="af-chatbot" aria-expanded="false" id="af-chatbot-toggle" title="Conversar com a CozIA" type="button">
+<img alt="" aria-hidden="true" src="cozia.svg"/>
+<span class="coz-word">CozIA</span>
+</button>
 <button aria-label="Gastos atuais e limite do orçamento" class="header-budget" data-modal-open="budget-modal" title="Gastos atuais e limite do orçamento">
 <i aria-hidden="true" class="fa-solid fa-wallet"></i>
 <div class="header-budget-values">
-<span>Gastos: R$ <strong id="budget-spent-display">0</strong></span>
+<span>R$ <strong id="budget-spent-display">0</strong></span>
 <span class="header-budget-separator">de R$ <strong id="budget-total-display">500</strong></span>
 </div>
 <div class="header-budget-bar"><div class="header-budget-bar-fill" id="budget-bar-fill-display" style="width: 0%;"></div></div>
@@ -400,7 +358,7 @@
 </div>
 </div>
 </header>
-<div class="modules-area">
+<nav id="dock" aria-label="Atalhos do painel"><button data-module-target="inicio">Início</button><button data-module-target="lista">Listas</button><button data-nfce-open>Ler nota</button><button data-module-target="despensa">Despensa</button><button data-module-target="configuracoes">Ajustes</button></nav><div class="modules-area">
 <div class="module-container active" id="module-inicio"></div>
 <div class="module-container" id="module-lista">
 <div class="list-management-layout" id="list-manager">
@@ -637,34 +595,29 @@
 </button>
 </nav>
 </div>
-<div aria-hidden="true" class="af-chatbot af-chatbot-lite" id="af-chatbot">
+<div id="coz-screen" hidden></div><div role="dialog" aria-label="CozIA" aria-hidden="true" class="af-chatbot af-chatbot-lite" id="af-chatbot">
 <div class="af-chatbot-header">
 <div class="af-header-info">
-<div aria-hidden="true" class="af-avatar af-avatar-lite">
-<img alt="" src="alimenta-ai-icon.png?v=20260814-6"/>
-</div>
+<img aria-hidden="true" class="coz-sign" src="cozia.svg" width="40" height="40" alt=""/>
 <div class="af-title-group">
 <span class="af-bot-name">CozIA</span>
-<span class="af-bot-status">Sua assistente inteligente de cozinha</span>
+<span class="af-bot-status"></span>
 </div>
 </div>
 <div class="af-header-actions">
-<button aria-label="Menu Principal" class="af-header-btn" id="af-chatbot-home" title="Menu Principal" type="button"><i class="fa-solid fa-house"></i></button>
-<button aria-label="Minimizar assistente" class="af-header-btn" id="af-chatbot-close" title="Minimizar" type="button"><i class="fa-solid fa-chevron-down"></i></button>
+<button aria-label="Menu Principal" class="af-header-btn" id="af-chatbot-home" title="Menu Principal" type="button"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 11l8-8 8 8v10h-6v-7h-4v7H4Z"/></svg></button>
+<button aria-label="Minimizar assistente" class="af-header-btn" id="af-chatbot-close" title="Minimizar" type="button"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
 </div>
 </div>
 <div aria-live="polite" class="af-chatbot-body" id="af-chatbot-body" role="log"></div>
 <form class="af-chatbot-footer af-ai-composer" id="af-ai-form">
 <label class="sr-only" for="af-ai-input">Pergunte sobre o Alimente Fácil</label>
-<textarea id="af-ai-input" rows="1" maxlength="1000" autocomplete="off" placeholder="Converse com a CozIA..."></textarea>
-<button aria-label="Falar com o assistente" class="af-ai-voice" id="af-ai-voice" title="Usar comando de voz" type="button"><i class="fa-solid fa-microphone"></i></button>
-<button aria-label="Enviar pergunta" id="af-ai-send" type="submit"><i class="fa-solid fa-arrow-up"></i></button>
+<textarea id="af-ai-input" rows="1" maxlength="1000" autocomplete="off" placeholder="Pergunte à CozIA"></textarea>
+<button aria-label="Falar com o assistente" class="af-ai-voice" id="af-ai-voice" title="Usar comando de voz" type="button"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0ZM5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button>
+<button aria-label="Enviar pergunta" id="af-ai-send" type="submit"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
 </form>
 </div>
-<button aria-label="Conversar com a CozIA" class="af-chatbot-toggle af-assistant-toggle" id="af-chatbot-toggle" title="Conversar com a CozIA" type="button">
-<img alt="" aria-hidden="true" src="alimenta-ai-icon.png?v=20260814-6"/>
-<span class="af-assistant-toggle-label">CozIA <small>inteligência da casa</small></span>
-</button>
+
 <div class="pwa-banner" id="pwa-floating-banner" style="display:none;">
 <div class="pwa-banner-content">
 <div class="pwa-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
@@ -687,11 +640,12 @@
 <script src="ai-data-health-profiles.js?v=20260814-6"></script>
 <script src="ai-data-cozia-brain.js?v=20260814-7"></script>
 <script src="assistant-pro.js?v=20260814-7"></script>
-<script src="script.js?v=20260816-8"></script>
-<script src="landing-art.js?v=20260814-7"></script>
+<script src="script.js?v=20260816-9"></script>
+<script src="landing-art.js?v=10"></script>
 <script src="auth-premium-gate-fix.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
-<script src="fiscal-notes.js?v=20260816-9" defer></script>
+<script src="jsQR.min.js" defer></script>
+<script src="receipt-reader.js"></script>
+<script src="fiscal-notes.js?v=photo2" defer></script>
 <script src="purchase-intelligence.js?v=20260815-2" defer></script>
 <script src="system-sync.js?v=20260816-9" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
@@ -740,7 +694,7 @@
         });
     </script>
 <script>
-        if ('serviceWorker' in navigator) {
+        if (false) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/service-worker.js')
                     .then(registration => { console.log('ServiceWorker registrado com sucesso: ', registration.scope); })
@@ -748,5 +702,5 @@
             });
         }
     </script>
-</body>
+<dialog id="instalar"><img src="marca.svg?v=10" width="48" height="48" alt=""><h2>Instalar Alimente Fácil</h2><p></p><form method="dialog"><button>Entendi</button></form></dialog></body>
 </html>

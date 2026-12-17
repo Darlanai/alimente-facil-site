@@ -1,0 +1,194 @@
+/* Identidade */
+:root{--damasco:#ffbd91;--papel:#fff7ed;--vinho:#352023;--tinta:#241b1b;--linha:#fff5e715;--curva:cubic-bezier(.2,.75,.25,1)}
+html body button,html body input,html body textarea{font-family:Manrope,Arial,sans-serif}
+html body .h-brand b,html body .af-panel-brand-home b{font:750 23px/1.1 Manrope,Arial!important;letter-spacing:-1.35px!important;color:var(--papel)!important}
+html body .h-brand b em,html body .af-panel-brand-home em{font:inherit!important;color:inherit!important}
+html body .h-brand img,html body .sidebar-header-logo img{border-radius:28%;box-shadow:0 0 0 1px #ffffff1a;margin-right:9px!important}
+html body #landing-video-container.af-landing-stage{background:#1b1314!important}
+html body #landing-video-container .harvest{padding:0 clamp(32px,7vw,164px);background:linear-gradient(90deg,#1a1213 0%,#1a1213f0 20%,#1a1213a0 42%,#1a121300 70%),linear-gradient(#12070961,transparent 25%,transparent 70%,#160b0cd9)}
+html body #landing-video-container .harvest header{padding:clamp(20px,4vh,45px) 0}
+html body #landing-video-container .harvest nav{background:transparent;border:none;box-shadow:none;backdrop-filter:none;padding:0;gap:22px!important}
+html body #landing-video-container .harvest nav #afHowWorks{font:650 14px Manrope,Arial;color:var(--papel);text-shadow:0 1px 4px #120b0a80;margin-right:14px}
+html body #landing-video-container .harvest nav #afContactOpen{display:none!important}
+html body #landing-video-container .harvest #landing-auth-btn{background:#fff8ea!important;color:#2d191b!important;border-radius:42px!important;box-shadow:none!important;height:42px!important}
+html body #landing-video-container .harvest #h-main h1{font:500 clamp(58px,min(6.9vw,12vh),126px)/.99 Georgia,serif;letter-spacing:-.058em;color:#fff7ea;margin:0 0 .29em}
+html body #landing-video-container .harvest #h-main h1 em{font:italic 1.04em/.98 Georgia,serif;letter-spacing:-.057em;color:#ffc69e}
+html body #landing-video-container .harvest #h-main p{font:500 clamp(16px,1.23vw,21px)/1.58 Manrope,Arial;letter-spacing:-.28px;color:#f6ebe1;max-width:min(39vw,23em);margin:0 0 29px}
+html body #landing-video-container #h-main .h-actions{gap:10px}
+html body #landing-video-container #h-main .h-actions button{border-radius:55px;gap:8px;font:700 15px Manrope,Arial;letter-spacing:-.3px;height:54px;padding:0 23px}
+html body #landing-video-container #h-main .h-actions button:first-child,html body.app-mode #module-inicio .mesa-hero button{background:var(--damasco)!important;color:#291915!important;border:none;box-shadow:none}
+html body #landing-video-container #h-main .h-actions button+button{background:#ffffff08;border:1px solid #ffffff50;backdrop-filter:none;color:#fff9f5}
+html body #landing-video-container #h-main .h-actions button svg{width:19px;height:19px;margin-right:6px}
+html body:not(.has-account) #open-panel-preview,html body.has-account #install-hero,html body.has-account #h-main .h-price{display:none!important}
+html body #landing-video-container #h-main .h-price{color:#dfd1c6;font:500 13px/1.5 Manrope,Arial;margin-top:17px}
+html body #landing-video-container #h-main #film-toggle{position:absolute;right:7vw;bottom:104px;border:1px solid #ffffff70;background:#1b15134d;backdrop-filter:blur(8px);width:44px;height:44px;font-size:0;display:grid;place-items:center;gap:0}
+#film-toggle:before{content:'';box-sizing:border-box;width:10px;height:13px;border-left:3px solid white;border-right:3px solid white}
+#film-toggle[data-running=false]:before{width:0;height:0;border:7px solid transparent;border-left:11px solid white;transform:translateX(5px)}
+html body #landing-video-container .harvest footer{border-top:1px solid #fff2;color:#f8ece4;font-size:13px;padding:17px 0;opacity:1}
+#more-info{display:none}
+html body .harvest footer #afFooterContact{display:inline-flex!important}
+@media(max-width:800px){
+ html body #landing-video-container .harvest{padding:0 6vw;background:linear-gradient(#140a0877,transparent 13vh,transparent 26vh,#1b1314c9 42vh,#1b1314 52vh)}
+ html body #landing-video-container .harvest header{padding:16px 0}
+ html body #landing-video-container .harvest nav #afHowWorks{display:none}
+ html body #landing-video-container .harvest #h-main h1{font-size:clamp(50px,13.2vw,82px);margin:0 0 17px}
+ html body #landing-video-container .harvest #h-main p{max-width:26em;margin-bottom:20px;font-size:16px}
+ html body #landing-video-container .harvest #h-main .h-actions button{font-size:14px;min-width:0;padding:0 8px;height:51px;gap:3px}
+ html body #landing-video-container .harvest #h-main .h-price{font-size:12px;margin-top:14px}
+ html body #landing-video-container #h-main #film-toggle{top:27vh;bottom:auto;right:6vw;min-height:36px;width:36px;height:36px}
+ html body #landing-video-container .harvest footer{padding:18px 0 24px;gap:8px;flex-direction:row;flex-wrap:wrap}
+ html body #landing-video-container .harvest footer div{gap:15px;flex-wrap:wrap}
+ html body #landing-video-container .harvest footer div:last-child{display:none}
+ html body #landing-video-container .harvest footer div>*{margin-right:5px;font-size:12px}
+ html body .harvest #more-info{display:inline-flex}
+ html body .h-brand b{font-size:19px!important}
+}
+@media(max-width:370px){html body #landing-video-container .harvest #h-main .h-actions button svg{display:none}html body #landing-video-container .harvest footer div{gap:5px}}
+/* Área pessoal */
+html body.app-mode{--back:#181516;--surface:#221f1f;--ink:#fff8f2;--muted:#d0c6c0;--accent:var(--damasco);--border:var(--linha)}
+html body.app-mode.lua-mode{--back:#101013;--surface:#19191d;--accent:#ffd5b8}
+html body.app-mode .app-sidebar .sidebar-header{padding:20px!important;min-height:75px!important}
+html body.app-mode .app-sidebar .sidebar-header b{font-size:20px!important}
+html body.app-mode .app-sidebar .main-nav .nav-item{font-size:14px!important;min-height:45px!important;border-radius:13px!important;font-weight:600!important}
+html body.app-mode .app-sidebar .main-nav .nav-item.active{background:#ffbd9117!important}
+html body.app-mode .app-sidebar .main-nav .nav-item>svg{width:19px;height:19px}
+html body.app-mode .app-sidebar #sync-badge:not([hidden]){position:static!important;display:block!important;width:auto!important;margin:8px 16px!important;font:550 12px Manrope,Arial!important;color:#d5c8be!important;background:transparent!important;border:none!important;text-align:left;min-height:36px}
+html body.app-mode .app-sidebar .sidebar-footer{padding:12px 20px!important}
+html body.app-mode .main-header .header-actions{flex:1;justify-content:flex-end;align-items:center}
+html body.app-mode .main-header .header-budget{background:none!important;border:none!important}
+html body.app-mode .main-header .icon-button{background:transparent!important;border:none!important}
+html body.app-mode .app-main-content .modules-area #module-inicio.active{background:var(--back)!important}
+html body.app-mode #module-inicio .mesa-home{padding:clamp(26px,5vh,70px) 5.5% 36px!important;max-width:1270px!important}
+html body.app-mode #module-inicio .mesa-home .af-today{font-size:13px;letter-spacing:.1px;color:#c4b4ac;margin:0 0 7px}
+html body.app-mode #module-inicio .mesa-home h2{font:400 clamp(36px,3.8vw,58px)/1.1 Georgia,serif!important;letter-spacing:-.05em!important;margin-bottom:28px!important;overflow-wrap:anywhere}
+#module-inicio .pantry-pair{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(16px,2vw,32px)}
+html body.app-mode #module-inicio .mesa-home .mesa-hero{display:flex;align-items:flex-end;background:linear-gradient(15deg,#160c0bfa,rgba(28,14,10,.64) 42%,transparent 80%),url(fundo_poster.jpg) 86% 50%/cover!important;padding:clamp(22px,2.3vw,38px)!important;min-height:280px;box-shadow:none!important;border:none!important;border-radius:24px}
+html body.app-mode #module-inicio .mesa-hero h3{font:700 clamp(23px,2vw,31px) Manrope,Arial!important;letter-spacing:-.9px}
+html body.app-mode #module-inicio .mesa-hero p{max-width:100%;font:500 15px/1.4 Manrope,Arial;margin:5px 0 18px}
+html body.app-mode #module-inicio .mesa-hero button{font:700 14px Manrope,Arial;padding:13px 20px;border-radius:50px}
+html body.app-mode #module-inicio .mesa-home .pantry-pair .mesa-links{display:grid!important;grid-template-columns:1fr!important;grid-template-rows:repeat(3,1fr);gap:0!important;border:1px solid var(--linha);border-radius:24px;background:var(--surface);padding:0 8%;overflow:hidden}
+html body.app-mode #module-inicio .mesa-home .pantry-pair .mesa-links button{display:flex!important;align-items:center!important;flex-direction:row!important;justify-content:flex-start!important;padding:14px 0!important;min-height:62px!important;border:none!important;border-radius:0!important;background:transparent!important}
+html body.app-mode #module-inicio .mesa-home .pantry-pair .mesa-links button+button{border-top:1px solid var(--linha)!important}
+html body.app-mode #module-inicio .pantry-pair .mesa-links button span{font:650 17px Manrope,Arial!important;letter-spacing:-.5px}
+html body.app-mode #module-inicio .pantry-pair .mesa-links button svg{margin:0 15px 0 0;color:var(--damasco)!important;flex-shrink:0}
+html body.app-mode #module-inicio .pantry-pair .mesa-links button small{margin:0 31px 0 auto;font:500 22px Georgia,serif;color:#f6e8dd!important}
+html body.app-mode #module-inicio .pantry-pair .mesa-links button:after{top:calc(50% - 4px);right:4px}
+html body.app-mode #module-inicio .mesa-home .mesa-links.tools-row{margin-top:clamp(16px,2vw,32px);grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body.app-mode #module-inicio .mesa-home .tools-row button{min-height:110px!important;background:var(--surface)!important;border-radius:20px!important;padding:20px 24px;border-color:var(--linha)!important}
+html body.app-mode #module-inicio .mesa-home .tools-row button svg{margin-bottom:14px}
+html body.app-mode #module-inicio .mesa-home .tools-row button span{font-size:16px}
+@media(max-width:900px){
+ #module-inicio .pantry-pair{grid-template-columns:1fr;gap:14px}
+ html body.app-mode #module-inicio .mesa-home .mesa-hero{min-height:170px;padding:22px!important;background-position:center 60%!important}
+ html body.app-mode #module-inicio .mesa-home .mesa-hero h3{max-width:none}
+ html body.app-mode #module-inicio .mesa-home .mesa-hero p{font-size:14px}
+ html body.app-mode #module-inicio .mesa-home .pantry-pair .mesa-links{padding:0 20px}
+ html body.app-mode #module-inicio .pantry-pair .mesa-links button span{font-size:15px!important}
+ html body.app-mode #module-inicio .mesa-home .tools-row button{align-items:center;min-height:88px!important;padding:10px 4px!important;border-radius:17px!important;text-align:center}
+ html body.app-mode #module-inicio .mesa-home .tools-row button span{font-size:clamp(12px,3.4vw,15px)}
+ html body.app-mode #module-inicio .mesa-home .tools-row button:after{display:none}
+ html body.app-mode #module-inicio .mesa-home .tools-row button svg{margin:0 0 8px}
+ html body.app-mode #module-inicio .mesa-home h2{font-size:34px!important;margin-bottom:17px!important}
+ html body.app-mode #module-inicio .mesa-home{padding:18px 16px 22px!important}
+ html body.app-mode .app-main-content #dock{padding:12px 0 calc(8px + env(safe-area-inset-bottom))!important}
+ html body.app-mode .app-main-content .modules-area{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
+}
+html body.app-mode .main-header .header-actions #af-chatbot-toggle.coz-trigger{display:inline-flex!important;position:static!important;align-items:center;justify-content:center;gap:7px;color:#ffe8d6!important;background:#ffbc8c10!important;border:1px solid #ffbd912b!important;width:auto!important;min-width:40px;height:40px!important;padding:5px 14px 5px 6px!important;border-radius:16px!important;box-shadow:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;font:700 14px Manrope,sans-serif!important}
+html body #af-chatbot-toggle.coz-trigger img{width:28px!important;height:28px!important}
+html body #af-chatbot-toggle.coz-trigger:after,html body #af-chatbot-toggle.coz-trigger:before,html body #af-chatbot .af-bot-status{display:none!important}
+@media(max-width:600px){
+html body.app-mode .main-header .header-actions #af-chatbot-toggle.coz-trigger{padding:4px!important;background:none!important;border:none!important}
+.coz-word{display:none}
+html body.app-mode .main-header .header-actions{gap:1px!important}
+}
+html body.af-assistant-open #coz-screen[hidden]{display:block!important;position:fixed;inset:0;background:#100b0acc;backdrop-filter:blur(8px);z-index:2147483645}
+html body.af-assistant-open #af-chatbot.af-chatbot-lite.af-open{position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;display:flex!important;flex-direction:column;width:min(460px,94vw)!important;height:auto!important;min-height:0!important;max-height:90vh!important;max-height:90dvh!important;background:#261f20!important;color:#fff5ec!important;border:1px solid #ffffff21!important;border-radius:28px!important;box-shadow:0 22px 76px #0006!important;z-index:2147483646!important;overflow:hidden!important}
+html body #af-chatbot.af-chatbot-lite .af-chatbot-header,html body #af-chatbot.af-chatbot-lite #af-ai-form{background:transparent!important;display:flex!important;align-items:center!important;padding:16px!important;border:none!important;gap:6px;flex:none}
+html body #af-chatbot.af-chatbot-lite .af-chatbot-header{justify-content:space-between}
+html body #af-chatbot.af-chatbot-lite .af-avatar,html body #af-chatbot.af-chatbot-lite .af-avatar img{width:40px!important;height:40px!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:12px!important}
+html body #af-chatbot.af-chatbot-lite .af-bot-name{font:700 20px Manrope,sans-serif!important;letter-spacing:-.05em;color:#ffe7d7!important}
+html body #af-chatbot.af-chatbot-lite button.af-header-btn,html body #af-chatbot #af-ai-form button{border:none!important;box-shadow:none!important;color:#ffdfca!important;background:#ffffff0c!important;width:40px!important;height:40px!important;border-radius:50%!important}
+html body #af-chatbot #af-ai-form #af-ai-send{background:#ffbc90!important;color:#321916!important}
+html body #af-chatbot #af-ai-form #af-ai-input{background:#171314!important;border-radius:20px!important;border:1px solid #ffffff20!important;padding:12px!important;font:15px/21px Manrope,sans-serif!important;color:white!important;min-width:0;min-height:46px!important;flex:1}
+html body #af-chatbot.af-chatbot-lite #af-chatbot-body{background:transparent!important;display:flex!important;flex-direction:column;gap:14px!important;flex:1 1 auto!important;min-height:0!important;max-height:55vh!important;height:auto!important;padding:12px 20px!important;overflow:auto}
+html body #af-chatbot #af-chatbot-body .af-msg.bot{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:#e7d8cc!important;max-width:100%!important;font:15px/1.55 Manrope,sans-serif!important}
+html body #af-chatbot #af-chatbot-body .af-msg.bot:first-child strong{font:normal clamp(24px,6vw,31px)/1.5 Georgia,serif!important;letter-spacing:-.045em;color:#fff5eb!important}
+html body #af-chatbot #af-chatbot-body .af-ai-shortcuts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;width:100%!important;white-space:normal!important;overflow:visible!important;padding:4px 0!important}
+html body #af-chatbot #af-chatbot-body .af-ai-shortcuts button,html body #af-chatbot #af-chatbot-body .af-ai-action{min-width:0!important;min-height:50px!important;height:auto!important;width:100%!important;white-space:normal!important;font:600 14px/1.4 Manrope,sans-serif!important;color:#ffe4cc!important;background:#382e2c!important;border:1px solid #ffdfc61c!important;border-radius:15px!important;padding:8px!important;box-shadow:none!important}
+@media(prefers-reduced-motion:no-preference){
+html body button,html body .nav-item,html body .h-actions a{transition:scale .24s cubic-bezier(.2,.9,.3,1.45),filter .2s,background-color .22s,box-shadow .23s!important}
+@media(hover:hover){html body :is(button,.nav-item,.h-actions a):hover{filter:brightness(1.12)}}
+html body button:active,html body .nav-item:active,html body .h-actions a:active{scale:.967!important;transition-duration:.09s!important}
+}
+html body.af-assistant-open #coz-screen[hidden]{top:0;left:0;height:100%;width:100%}
+html body #af-chatbot.af-chatbot-lite .af-header-info{display:flex!important;gap:10px!important;align-items:center}
+html body #af-chatbot.af-chatbot-lite .coz-sign{width:40px!important;height:40px!important;display:block!important}
+html body #af-chatbot #af-chatbot-body>*{flex-shrink:0}
+html body #af-chatbot #af-chatbot-body .af-msg.user{background:#634032!important;color:#fff4df!important}
+html body #af-chatbot #af-ai-form #af-ai-voice[hidden]{display:none!important}
+html body.af-installed:not(.has-account) #h-main .h-actions{grid-template-columns:1fr}
+html body #af-chatbot .coz-sign,html body #af-chatbot-toggle.coz-trigger .coz-word{margin-right:0!important}
+html body #af-chatbot .af-title-group,html body #af-chatbot-toggle.coz-trigger .coz-word{padding-left:6px}
+html body #module-notas .af-page-head-actions[hidden],html body #module-lista .card-header [data-sync-action="manual-list"],html body #module-receitas .card-header [data-sync-action="manual-recipe"]{display:none!important}
+html body.app-mode #module-analises,html body.app-mode #module-analises .analysis-v3-header{background:#181516!important}
+html body.app-mode #module-lista #saved-lists-container>div,html body.app-mode #module-receitas #main-recipe-grid>div{background:#302928!important;border-radius:18px!important;border:1px solid #ffffff0d!important;box-shadow:none!important}
+html body.app-mode #module-lista #saved-lists-container .edit,html body.app-mode #module-receitas #main-recipe-grid .edit-recipe-btn{color:#ffcca5!important}
+html body.app-mode #module-notas .af-empty-note{padding:28px 12px!important}
+html body.app-mode #module-notas .af-empty-note p{margin:8px 0 18px!important;line-height:1.5}
+html body.app-mode #module-inicio .mesa-home .mesa-hero{background-image:linear-gradient(65deg,#1b110ff5,#21130dc9 42%,#160b0411 85%),url(fundo_poster.jpg)!important}
+@media(min-width:620px) and (max-width:900px){
+html body.app-mode #module-inicio .mesa-home .mesa-hero{min-height:245px;padding:36px!important}
+html body.app-mode #module-inicio .mesa-home .tools-row button{min-height:114px!important}
+}
+@font-face{font-family:DM;src:url(dm400Regular.woff) format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:DM;src:url(dm700Bold.woff) format('woff');font-weight:700;font-display:swap}
+html body #landing-video-container .harvest,html body #landing-video-container .harvest button,html body #landing-video-container .harvest,html body #landing-video-container .harvest a,html body #landing-video-container .harvest,html body #landing-video-container .harvest p,html body #landing-video-container .harvest,html body #landing-video-container .harvest b,html body #landing-video-container .harvest,html body #landing-video-container .harvest .h-price{font-family:DM,Arial,sans-serif!important}
+html body #landing-video-container .harvest #h-main h1,html body #landing-video-container .harvest #h-main h1 em{font-family:DM,Arial,sans-serif!important;font-weight:700!important;font-style:normal!important;letter-spacing:-.065em!important;line-height:1!important}
+html body #landing-video-container .harvest #h-main h1 em{font-weight:400!important;font-size:1em!important}
+html body #landing-video-container .harvest #h-main .h-price{max-width:35em;line-height:1.5}
+html body #landing-video-container .harvest nav #landing-theme-toggle,html body.app-mode .main-header #theme-toggle-btn-panel{display:inline-flex!important;align-items:center!important;justify-content:center!important;position:static!important;width:42px!important;min-width:42px!important;height:42px!important;opacity:1!important;visibility:visible!important;border:1px solid #ffffff3d!important;background:#20171777!important;color:white!important;border-radius:50%!important;padding:0!important;margin-right:8px!important}
+html body #landing-video-container .harvest nav #landing-theme-toggle::before,html body #landing-video-container .harvest nav #landing-theme-toggle::after{display:none!important}
+html body #landing-video-container .harvest nav #landing-theme-toggle svg,html body.app-mode #theme-toggle-btn-panel svg{display:block!important;width:20px!important;height:20px!important;opacity:1!important}
+html[data-af-color=light] body #landing-video-container .harvest{background:linear-gradient(90deg,#fff8ee 0%,#fff8eef5 21%,#fff8eeab 42%,#fff8ee00 68%),linear-gradient(0deg,#fff8ee 0%,transparent 21%)!important}
+html[data-af-color=light] body #landing-video-container .harvest .h-brand b,html[data-af-color=light] body #landing-video-container .harvest h1,html[data-af-color=light] body #landing-video-container .harvest p,html[data-af-color=light] body #landing-video-container .harvest .h-price,html[data-af-color=light] body #landing-video-container .harvest footer a,html[data-af-color=light] body #landing-video-container .harvest footer button,html[data-af-color=light] body #landing-video-container .harvest #afHowWorks,html[data-af-color=light] body #landing-video-container .harvest #install-hero,html[data-af-color=light] body #landing-video-container .harvest #open-panel-preview{color:#321c1d!important;text-shadow:none!important}
+html[data-af-color=light] body #landing-video-container .harvest #h-main h1 em{color:#984322!important}
+html[data-af-color=light] body #landing-video-container .harvest #h-main .h-actions button:first-child,html[data-af-color=light] body #landing-video-container .harvest #landing-auth-btn{background:#402327!important;color:white!important}
+html[data-af-color=light] body #landing-video-container .harvest #install-hero,html[data-af-color=light] body #landing-video-container .harvest #open-panel-preview,html[data-af-color=light] body #landing-video-container .harvest #afHowWorks,html[data-af-color=light] body #landing-video-container .harvest #landing-theme-toggle{background:#fff9f1c9!important;color:#33191c!important;border:1px solid #45242235!important}
+html[data-af-color=light] body #landing-video-container .harvest #afHowWorks{border-radius:30px;padding:11px 15px}
+html[data-af-color=light] body #landing-video-container .harvest footer{border-color:#321c1d29!important}
+@media(max-width:760px){
+html body #landing-video-container .harvest nav{gap:3px!important}
+html[data-af-color=light] body #landing-video-container .harvest{background:linear-gradient(#fff7ebcc,transparent 15vh,transparent 24vh,#fff8eef5 43vh,#fff8ee 57vh)!important}
+html body.app-mode .main-header #theme-toggle-btn-panel{margin:0!important;min-width:34px!important;width:34px!important;height:36px!important}
+}
+@media(max-width:375px){html body #landing-video-container .harvest .h-brand b{font-size:17px!important}html body #landing-video-container .harvest #landing-auth-btn{padding:0 13px!important;min-width:65px!important}}
+html body.app-mode #theme-toggle-btn-panel:after{display:none!important}
+html body #landing-video-container .harvest nav #landing-theme-toggle{min-height:42px!important;max-width:42px!important;flex:none!important}
+html body #landing-video-container .harvest nav #afHowWorks{white-space:nowrap}
+html[data-af-color=light] body.app-mode{--back:#faf6ef;--surface:#fffdf9;--ink:#312020;--muted:#675151;--accent:#a04724;--border:#46271b20;--linha:#48282020;background:var(--back)!important;color:var(--ink)!important}
+html[data-af-color=light] body.app-mode .app-main-content #dock,html[data-af-color=light] body.app-mode #dock,html[data-af-color=light] body.app-mode .app-panel-container-standalone{background:var(--back)!important;box-shadow:none!important}
+html[data-af-color=light] body.app-mode #module-inicio .mesa-hero{color:white!important}
+html[data-af-color=light] body.app-mode #module-inicio .mesa-home .pantry-pair .mesa-links{background:white!important;border:1px solid var(--border)!important}
+html[data-af-color=light] body.app-mode #module-inicio .mesa-home .pantry-pair .mesa-links button{border-color:var(--border)!important}
+html[data-af-color=light] body.app-mode .main-header .header-actions #af-chatbot-toggle.coz-trigger{color:var(--ink)!important;border-color:var(--border)!important}
+html[data-af-color=light] body.app-mode #module-inicio .mesa-links button:hover{background:#faebdf!important}
+html[data-af-color=light] body.app-mode .app-main-content .main-header #theme-toggle-btn-panel{color:var(--ink)!important;background:white!important;border-color:var(--border)!important}
+
+html[data-af-color=light] body #landing-video-container .harvest #h-main h1,html[data-af-color=light] body #landing-video-container .harvest #h-main p,html[data-af-color=light] body #landing-video-container .harvest #h-main .h-price,html[data-af-color=light] body #landing-video-container .harvest footer button,html[data-af-color=light] body #landing-video-container .harvest footer a,html[data-af-color=light] body #landing-video-container .harvest .h-brand b,html[data-af-color=light] body #landing-video-container .harvest .h-brand b em{color:#321c1d!important;text-shadow:none!important}
+html[data-af-color=light] body #landing-video-container .harvest #h-main .h-actions #install-hero,html[data-af-color=light] body #landing-video-container .harvest #h-main .h-actions #open-panel-preview,html[data-af-color=light] body #landing-video-container .harvest nav #afHowWorks,html[data-af-color=light] body #landing-video-container .harvest nav #landing-theme-toggle{background:#fff9f1de!important;color:#33191c!important;border:1px solid #45242235!important}
+html[data-af-color=light] body.app-mode #module-inicio .mesa-home h2,html[data-af-color=light] body.app-mode #module-inicio .mesa-home .af-today,html[data-af-color=light] body.app-mode #module-inicio .mesa-home .mesa-links button,html[data-af-color=light] body.app-mode #module-inicio .mesa-home .mesa-links button span,html[data-af-color=light] body.app-mode #module-inicio .mesa-links b,html[data-af-color=light] body.app-mode .app-sidebar .sidebar-header b,html[data-af-color=light] body.app-mode .app-sidebar .sidebar-header em,html[data-af-color=light] body.app-mode .app-sidebar .main-nav .nav-item,html[data-af-color=light] body.app-mode .app-sidebar .main-nav .nav-item span,html[data-af-color=light] body.app-mode .main-header .header-budget-values span,html[data-af-color=light] body.app-mode .main-header .header-budget,html[data-af-color=light] body.app-mode .main-header .icon-button,html[data-af-color=light] body.app-mode #dock button,html[data-af-color=light] body.app-mode .app-sidebar #sync-badge:not([hidden]),html[data-af-color=light] body.app-mode .app-sidebar .sidebar-footer button{color:var(--ink)!important}
+html[data-af-color=light] body.app-mode #module-inicio .mesa-home .mesa-links svg,html[data-af-color=light] body.app-mode #dock button[aria-current=page],html[data-af-color=light] body.app-mode #dock button[data-nfce-open],html[data-af-color=light] body.app-mode .app-sidebar .main-nav .nav-item.active,html[data-af-color=light] body.app-mode .main-header .header-budget strong{color:var(--accent)!important}
+html[data-af-color=light] body.app-mode .modules-area .module-container.active .dashboard-card,html[data-af-color=light] body.app-mode .modules-area .module-container.active .dashboard-card .card-header,html[data-af-color=light] body.app-mode .modules-area .module-container.active .dashboard-card .card-content,html[data-af-color=light] body.app-mode #module-notas .af-empty-note,html[data-af-color=light] body.app-mode #module-notas .af-quota-card,html[data-af-color=light] body.app-mode #module-lista #saved-lists-container>div,html[data-af-color=light] body.app-mode #module-receitas #main-recipe-grid>div{background:var(--surface)!important;border-color:var(--border)!important;color:var(--ink)!important;box-shadow:none!important}
+html[data-af-color=light] body.app-mode .modules-area .module-container.active .dashboard-card h3,html[data-af-color=light] body.app-mode .modules-area .module-container.active .dashboard-card .empty-list-message,html[data-af-color=light] body.app-mode #module-notas .af-notes-page h2,html[data-af-color=light] body.app-mode #module-notas .af-empty-note h3,html[data-af-color=light] body.app-mode #module-notas .af-empty-note p,html[data-af-color=light] body.app-mode #module-notas .af-quota-card small,html[data-af-color=light] body.app-mode #module-notas .af-quota-card strong{color:var(--ink)!important}
+html[data-af-color=light] body.app-mode #module-inicio .mesa-home .mesa-hero h3,html[data-af-color=light] body.app-mode #module-inicio .mesa-home .mesa-hero p{color:#fff8ef!important}
+html[data-af-color=light] body.app-mode #module-inicio .mesa-home .mesa-links button b,html[data-af-color=light] body.app-mode #module-inicio .mesa-home .mesa-links button strong,html[data-af-color=light] body.app-mode #module-inicio .mesa-home .mesa-links button:after{color:#683e2b!important}
+html[data-af-color=light] body.app-mode #module-analises.active,html[data-af-color=light] body.app-mode #module-analises .analysis-v3-header{background:#faf6ef!important}
+html[data-af-color=light] body.app-mode .modules-area .module-container.active .dashboard-card .card-header button,html[data-af-color=light] body.app-mode .modules-area .module-container.active .dashboard-card .card-header button svg{color:#684734!important;background:#f7eee7!important}
+html[data-af-color=light] body.app-mode .modules-area .module-container.active .dashboard-card .card-content .card,html[data-af-color=light] body.app-mode .modules-area .module-container.active .dashboard-card .card-content .item-row{background:#fcf5ed!important;color:#39211c!important}
+html[data-af-color=light] body.app-mode #module-lista #saved-lists-container>div *,html[data-af-color=light] body.app-mode #module-receitas #main-recipe-grid>div *,html[data-af-color=light] body.app-mode #module-configuracoes .dashboard-card .card-content *,html[data-af-color=light] body.app-mode #module-planejador .dashboard-card .card-content *:not(button):not(svg):not(path),html[data-af-color=light] body.app-mode #module-analises .dashboard-card p,html[data-af-color=light] body.app-mode #module-analises .dashboard-card h2,html[data-af-color=light] body.app-mode #module-analises .dashboard-card .empty-state,html[data-af-color=light] body.app-mode #module-analises .dashboard-card .empty-state *{color:#5a3d36!important}
+html[data-af-color=light] body.app-mode #module-configuracoes .dashboard-card .card-content button{background:#fff9f2!important}
+html[data-af-color=light] body.app-mode #module-analises .dashboard-card .card-content{color:#553329!important}
+html[data-af-color=light] body.app-mode .modules-area .module-container.active .dashboard-card .card-content .module-toolbar .luxury-create-btn{background:#502830!important;color:white!important}
+html[data-af-color=light] body.app-mode #module-analises .af26-chart-wrap .af-data,html[data-af-color=light] body.app-mode #module-configuracoes .af26-account-strip *,html[data-af-color=light] body.app-mode #module-inicio .mesa-home .pantry-pair .mesa-links button small{color:#624133!important}
+html[data-af-color=light] body.app-mode #module-configuracoes .af26-account-strip{background:#fff9f2!important;border-color:var(--border)!important}
+html body.app-mode .modules-area .module-container.active .dashboard-card .card-header button[data-sync-action]{min-width:34px;min-height:34px}

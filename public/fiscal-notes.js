@@ -17,7 +17,7 @@
     return current.state.notasFiscais;
   }
   function notify(message, type='info') { app()?.showNotification?.(message, type); }
-  function token() { return app()?.getStoredAuthToken?.() || localStorage.getItem('alimenteFacilAuthToken') || ''; }
+  function token() { return app()?.getStoredAuthToken?.() || sessionStorage.getItem('alimenteFacilAuthToken') || ''; }
   function noteId(receipt) { return `nfce-${receipt.accessKey || Date.now()}`; }
   function printedName(product) { return String(product.originalName || product.name || '').replace(/\s+/g,' ').trim(); }
   function correctedName(product) {
@@ -42,11 +42,30 @@
     const node = $('#nfce-status'); if (!node) return;
     node.textContent = message; node.classList.toggle('is-error', error);
   }
+  let resumeScan=false;
+  document.addEventListener('af:auth-success',()=>{
+    if(resumeScan){resumeScan=false;setTimeout(()=>{if(app()?.isLoggedIn)open()},350)}
+  });
+  function quotaText(){
+    const session=app()?.getBackendSessionPayload?.();
+    if(session?.access?.unlimited)return 'Leituras ilimitadas';
+    if(session?.subscription?.status==='active')return 'Premium · 10 consultas a cada 30 dias';
+    if(session?.subscription?.status==='trialing')return '1 consulta nos primeiros 7 dias';
+    return 'Painel gratuito · Premium para novas consultas';
+  }
   function open() {
-    if (!app()?.isLoggedIn) { app()?.showAuthModal?.(); notify('Entre ou crie sua conta para importar sua nota.', 'info'); return; }
+    if (!app()?.isLoggedIn) { resumeScan=true; app()?.showAuthModal?.(); notify('Entre ou crie sua conta para importar sua nota.', 'info'); return; }
+    const session=app()?.getBackendSessionPayload?.();
+    const sub=session?.subscription;
+    const end=Math.min(new Date(sub?.trialEnd).getTime(),new Date(sub?.trialStart||sub?.createdAt||sub?.trialEnd).getTime()+7*86400000);
+    const active=sub?.status==='active'||(sub?.status==='trialing'&&end>Date.now());
+    if(session && !session?.access?.unlimited && (!active||session.access?.canReadReceipts===false)){
+      app().showPaymentGateModal({...session,receiptLimit:true,title:'Consultar novas notas',message:'Suas listas, despensa e receitas continuam grátis. O Premium inclui 10 consultas a cada 30 dias.'});return;
+    }
     const modal = $('#nfce-modal');
+    if(modal)document.body.appendChild(modal);
     modal?.classList.add('is-open'); modal?.setAttribute('aria-hidden','false'); document.body.classList.add('nfce-lock');
-    installScannerSurface(); setStage('scan'); status('Aponte para o QR Code ou digite a chave de 44 números.');
+    installScannerSurface(); setStage('scan'); status('A foto fica no aparelho. Só a chave é consultada após sua confirmação.');
   }
   function close() { stopCamera(); $('#nfce-modal')?.classList.remove('is-open'); $('#nfce-modal')?.setAttribute('aria-hidden','true'); document.body.classList.remove('nfce-lock'); }
 
@@ -55,16 +74,64 @@
     if (!stage || stage.dataset.fiscalReady) return;
     stage.dataset.fiscalReady = 'true';
     stage.innerHTML = `
+      <div class="receipt-choices">
+        <button type="button" id="receipt-xml">Importar XML<small>Sem custo</small></button>
+        <button type="button" id="receipt-photo">Foto do QR Code<small>Infosimples</small></button>
+        <input type="file" hidden id="receipt-xml-file" accept=".xml,text/xml,application/xml">
+        <input type="file" hidden id="receipt-photo-file" accept="image/jpeg,image/png,image/webp">
+      </div>
+      <p class="nfce-status" id="nfce-status" aria-live="polite"></p>
       <div class="af-fiscal-camera">
         <video id="af-fiscal-video" playsinline muted></video>
         <div class="af-scan-frame"><i></i><i></i><i></i><i></i></div>
         <div class="af-camera-placeholder"><span><i class="fa-solid fa-qrcode"></i></span><strong>Leia o QR Code da NFC-e</strong><small>Nenhuma imagem é armazenada.</small></div>
       </div>
-      <p class="nfce-status" id="nfce-status" aria-live="polite"></p>
       <div class="af-fiscal-actions"><button class="nfce-primary" id="af-start-camera" type="button"><i class="fa-solid fa-camera"></i> Abrir câmera</button></div>
       <div class="af-key-divider"><span>ou digite a chave</span></div>
-      <form class="af-key-form" id="af-key-form"><label for="af-access-key">Chave de acesso da NFC-e</label><div><input id="af-access-key" inputmode="numeric" autocomplete="off" maxlength="54" placeholder="44 números" required><button type="submit" aria-label="Consultar nota"><i class="fa-solid fa-arrow-right"></i></button></div><small id="af-key-counter">0 de 44 números</small></form>
+      <form class="af-key-form" id="af-key-form"><label for="af-access-key">Chave de acesso da NFC-e</label><div><input id="af-access-key" inputmode="numeric" autocomplete="off" maxlength="54" placeholder="44 números" required><button type="submit" aria-label="Consultar nota"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button></div><small id="af-key-counter">0 de 44 números</small></form>
       <p class="nfce-coverage"><i class="fa-solid fa-shield-halved"></i> Consulta fiscal protegida · 1 nota no teste · 10 a cada 30 dias no Premium.</p>`;
+    for(const kind of ['xml','photo']){
+      const file=$('#receipt-'+kind+'-file');
+      $('#receipt-'+kind).onclick=()=>{
+        if(runtime.busy)return;
+        stopCamera();
+        file.click();
+      };
+      file.onchange=async()=>{
+        const files=Array.from(file.files);file.value='';
+        if(!files.length||runtime.busy)return;
+        const owner=token();if(!owner||!app()?.isLoggedIn)return;
+        runtime.busy=true;status('Conferindo itens e valores…');
+        try{
+          if(kind==='xml'&&files[0].size>3000000)throw Error('O XML deve ter até 3 MB.');
+          if(kind==='photo'){
+            status('Lendo o QR Code da foto…');
+            const key=await ReceiptReader.photoKey(files[0]);
+            if(token()!==owner||!$('#nfce-modal').classList.contains('is-open'))return;
+            runtime.busy=false;
+            await queryReceipt(key);
+            return;
+          }
+          const r=ReceiptReader.xml(await files[0].text());
+          if(token()!==owner||!$('#nfce-modal').classList.contains('is-open'))return;
+          if(notes().some(n=>n.accessKey===r.accessKey)){status('Esta nota já está em Minhas Notas.');return}
+          const session=app()?.getBackendSessionPayload?.();
+          if(session?.access?.xmlQuota) {
+            if(!confirm('Usar uma leitura para este XML? O arquivo fica neste aparelho.'))return;
+            const res=await fetch('/api/nfce/xml',{method:'POST',headers:{Authorization:'Bearer '+owner}});
+            const result=await res.json();
+            if(!res.ok||!result.ok)throw Error(result.message || 'Não foi possível validar o acesso.');
+            if(token()!==owner||!$('#nfce-modal').classList.contains('is-open'))return;
+          } else {
+            runtime.busy=false;
+            await queryReceipt(r.accessKey);
+            return;
+          }
+          status('');runtime.receipt=r;renderReview(r);setStage('review');$('#nfce-modal .nfce-shell').scrollTop=0;
+        }catch(e){status(e.message||'Arquivo ilegível. Escolha outra imagem ou XML.',true)}
+        finally{runtime.busy=false}
+      };
+    }
     $('#af-start-camera')?.addEventListener('click', startCamera);
     $('#af-key-form')?.addEventListener('submit', (event) => { event.preventDefault(); queryReceipt($('#af-access-key').value); });
     $('#af-access-key')?.addEventListener('input', (event) => {
@@ -84,7 +151,7 @@
       const video = $('#af-fiscal-video'); video.srcObject = runtime.stream; await video.play();
       runtime.lastScan=0;runtime.scanCount=0;
       $('.af-fiscal-camera')?.classList.add('is-live');
-      if ('BarcodeDetector' in window) runtime.detector = new BarcodeDetector({ formats:['qr_code'] });
+      try{runtime.detector = new BarcodeDetector({ formats:['qr_code'] })}catch{runtime.detector=null}
       scanFrame(); status('Câmera ativa. Mantenha o QR dentro da moldura.');
     } catch (_error) { status('Não foi possível abrir a câmera. Autorize a permissão ou digite a chave.', true); }
   }
@@ -97,7 +164,7 @@
     if(timestamp-runtime.lastScan<110){runtime.raf=requestAnimationFrame(scanFrame);return;}runtime.lastScan=timestamp;runtime.scanCount+=1;
     try {
       let value = '';
-      if (runtime.detector) value = (await runtime.detector.detect(video))[0]?.rawValue || '';
+      if (runtime.detector) try{value = (await runtime.detector.detect(video))[0]?.rawValue || ''}catch{runtime.detector=null}
       if (!value && window.jsQR && video.readyState >= 2) {
         const sourceWidth=video.videoWidth||1280,sourceHeight=video.videoHeight||720;const width=Math.min(1120,sourceWidth);const height=Math.round(width*sourceHeight/sourceWidth);
         const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const context=canvas.getContext('2d',{willReadFrequently:true});context.imageSmoothingEnabled=true;context.drawImage(video,0,0,width,height);
@@ -105,8 +172,8 @@
         if(!value){const cropSize=Math.round(Math.min(width,height)*.76),cropX=Math.round((width-cropSize)/2),cropY=Math.round((height-cropSize)/2);const crop=context.getImageData(cropX,cropY,cropSize,cropSize);value=window.jsQR(crop.data,cropSize,cropSize,{inversionAttempts:'attemptBoth'})?.data||'';}
         if(!value&&runtime.scanCount%4===0){const pixels=image.data;for(let index=0;index<pixels.length;index+=4){const gray=.299*pixels[index]+.587*pixels[index+1]+.114*pixels[index+2];const contrasted=Math.max(0,Math.min(255,(gray-128)*1.55+128));pixels[index]=pixels[index+1]=pixels[index+2]=contrasted;}value=window.jsQR(pixels,width,height,{inversionAttempts:'attemptBoth'})?.data||'';}
       }
-      let readableValue=String(value||'');try{readableValue=decodeURIComponent(readableValue);}catch(_error){}
-      const key = readableValue.match(/\d{44}/)?.[0];
+      const key = ReceiptReader.extractKey(value);
+      if(!runtime.stream)return;
       if (key) { stopCamera(); queryReceipt(key); return; }
     } catch (_error) {}
     runtime.raf = requestAnimationFrame(scanFrame);
@@ -115,12 +182,22 @@
   async function queryReceipt(raw) {
     const key = String(raw || '').replace(/\D/g,'');
     if (key.length !== 44) { status('A chave precisa ter exatamente 44 números.', true); return; }
-    if (runtime.busy) return; runtime.busy = true; stopCamera(); status('Consultando a nota fiscal…');
+    if (runtime.busy) return;
+    if (!ReceiptReader.validKey(key)){stopCamera();status('Chave inválida. Confira os 44 dígitos da NFC-e.',true);return}
+    if(notes().some(n=>n.accessKey===key)){stopCamera();status('Esta nota já está em Minhas Notas.');return}
+    const owner=token();
+    if (!owner||!app()?.isLoggedIn)return;
+    if (!confirm('Consultar a NFC-e com final '+key.slice(-8)+' pela Infosimples? Uma nova consulta pode consumir a cota do seu plano.')) { stopCamera(); status('Consulta cancelada.'); return; }
+    runtime.busy = true; stopCamera(); status('Consultando a nota fiscal…');
     try {
       const response = await fetch('/api/nfce/preview', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token()}` }, body:JSON.stringify({ key }) });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.ok) throw Object.assign(new Error(result.message || 'Não foi possível consultar esta nota.'), { code:result.code });
-      runtime.receipt = result.receipt; saveOfficialNote(result.receipt); renderReview(result.receipt, result.quota, result.alreadyImported); setStage('review');
+      if(token()!==owner||!$('#nfce-modal').classList.contains('is-open'))return;
+      const r=result.receipt;
+      if(r?.accessKey!==key||!Array.isArray(r.products)||!r.products.length||!(Number(r.total)>0)||r.products.some(p=>!p.name||!(Number(p.quantity)>0)||!(Number(p.total)>=0)))throw Error('Dados incompletos ou chave divergente. Confira o XML antes de importar.');
+      if(r.products.some(p=>p.unitPrice>0 && p.quantity*p.unitPrice>Math.max(1,p.total)*100))throw Error('Quantidade incompatível com o preço. Use o XML para conferir a nota.');
+      runtime.receipt = r; renderReview(result.receipt, result.quota, result.alreadyImported); setStage('review');
     } catch (error) { status(error.message, true); if (error.code === 'PLAN_REQUIRED' || error.code === 'RECEIPT_QUOTA_REACHED') app()?.showPlansModal?.(error.message); }
     finally { runtime.busy = false; }
   }
@@ -129,7 +206,7 @@
     const current = app(); const id = noteId(receipt); const existing = notes().find((note) => note.id === id || note.accessKey === receipt.accessKey);
     if (existing) return existing;
     const originalProducts = (receipt.products || []).map((product, index) => ({ ...product, lineId:String(product.id || index + 1), originalName:printedName(product), pantryItemId:null, sentToPantry:false }));
-    const note = { id, title:`Nota ${receipt.documentNumber || receipt.accessKey?.slice(-8) || ''}`.trim(), merchant:receipt.merchant, merchantDocument:receipt.merchantDocument, state:receipt.state, total:Number(receipt.total || 0), issueDate:receipt.issueDate, documentNumber:receipt.documentNumber, series:receipt.series, accessKey:receipt.accessKey, importedAt:new Date().toISOString(), source:'infosimples', products:originalProducts, official:true };
+    const note = { id, title:`Nota ${receipt.documentNumber || receipt.accessKey?.slice(-8) || ''}`.trim(), merchant:receipt.merchant, merchantDocument:receipt.merchantDocument, state:receipt.state, total:Number(receipt.total || 0), issueDate:receipt.issueDate, documentNumber:receipt.documentNumber, series:receipt.series, accessKey:receipt.accessKey, importedAt:new Date().toISOString(), source:receipt.source||'infosimples', products:originalProducts, official:!['foto','xml'].includes(receipt.source) };
     notes().unshift(note); current.saveState?.(); current.flushRemoteStateSync?.().catch(() => false); return note;
   }
 
@@ -138,7 +215,11 @@
     $('#nfce-meta').textContent = `${receipt.issueDate || ''}${receipt.documentNumber ? ` · Nota ${receipt.documentNumber}` : ''}`;
     $('#nfce-total').textContent = money(receipt.total);
     const heading = $('.nfce-review-heading');
-    if (heading) heading.innerHTML = `<div><h3>Itens oficiais da nota</h3><p>${reused ? 'Nota já consultada — sem nova cobrança.' : `${quota.used || 0} de ${quota.limit || 0} consultas usadas neste ciclo.`}</p></div><div class="af-name-mode" role="group" aria-label="Nomes dos produtos"><button data-name-mode="original" class="is-active">Nome da nota</button><button data-name-mode="corrected">Corrigir nomes</button></div>`;
+    if (heading) heading.innerHTML = `<div><h3>Itens oficiais da nota</h3><p>${reused ? 'Nota já consultada — sem nova cobrança.' : quota.unlimited ? 'Leituras ilimitadas' : `${quota.used || 0} de ${quota.limit || 0} consultas usadas neste ciclo.`}</p></div><div class="af-name-mode" role="group" aria-label="Nomes dos produtos"><button data-name-mode="original" class="is-active">Nome da nota</button><button data-name-mode="corrected">Corrigir nomes</button></div>`;
+    if(heading&&['foto','xml'].includes(receipt.source)){
+      heading.querySelector('h3').textContent=receipt.source==='foto'?'Leitura por foto':'Itens do XML';
+      heading.querySelector('p').textContent='Confira antes de importar. Sem validação na SEFAZ.'+(receipt.discount?' Desconto: '+money(receipt.discount):'')+(receipt.extra?' Acréscimos: '+money(receipt.extra):'');
+    }
     runtime.nameMode = 'original'; renderReviewProducts(receipt.products || []);
     $$('[data-name-mode]', heading).forEach((button) => button.addEventListener('click', () => { runtime.nameMode = button.dataset.nameMode; $$('[data-name-mode]', heading).forEach((item) => item.classList.toggle('is-active', item === button)); renderReviewProducts(receipt.products || []); }));
     const importButton = $('#nfce-import'); if (importButton) importButton.innerHTML = '<i class="fa-solid fa-box-open"></i> Enviar à despensa <span id="nfce-selected-count"></span>';
@@ -152,7 +233,9 @@
 
   async function importToPantry() {
     const current = app(); const receipt = runtime.receipt; if (!current || !receipt) return;
-    const note = notes().find((entry) => entry.accessKey === receipt.accessKey); const selected = new Set($$('.nfce-product-check:checked').map((input) => Number(input.dataset.index)));
+    const selected = new Set($$('.nfce-product-check:checked').map((input) => Number(input.dataset.index)));
+    if(!selected.size){notify('Selecione pelo menos um produto.','info');return}
+    const note = notes().find((entry) => entry.accessKey === receipt.accessKey) || saveOfficialNote(receipt);
     current.state.despensa = Array.isArray(current.state.despensa) ? current.state.despensa : [];
     let added = 0; let skipped = 0;
     note.products.forEach((product,index) => {
@@ -173,11 +256,11 @@
   function renderNotesModule() {
     const container = $('#module-notas'); if (!container) return;
     const data = notes();
-    container.innerHTML = `<section class="af-notes-page"><header class="af-page-head"><div><small>CENTRAL FISCAL</small><h2>Minhas Notas</h2><p>Documentos oficiais preservados. Você pode organizar os itens sem alterar a nota original.</p></div><div class="af-page-head-actions"><button class="af-action-secondary" data-af-share="notas" title="Compartilhar" aria-label="Compartilhar notas"><i class="fa-brands fa-whatsapp"></i></button><button class="af-action-secondary is-danger" data-sync-action="delete-all-notes" title="Excluir todas" aria-label="Excluir todas as notas"><i class="fa-solid fa-trash-can"></i></button><button class="af-action-primary" data-nfce-open><i class="fa-solid fa-qrcode"></i> Ler nova nota</button></div></header><div class="af-quota-card"><span><i class="fa-solid fa-shield-halved"></i></span><div><strong>${data.length} ${data.length === 1 ? 'nota salva' : 'notas salvas'}</strong><small>1 consulta no teste · 10 a cada 30 dias no Premium</small></div></div><div class="af-notes-grid">${data.length ? data.map(noteCard).join('') : '<div class="af-empty-note"><i class="fa-solid fa-receipt"></i><h3>Sua primeira nota começa aqui</h3><p>Leia o QR Code ou digite a chave de acesso.</p><button data-nfce-open>Ler nota fiscal</button></div>'}</div></section>`;
+    container.innerHTML = `<section class="af-notes-page"><header class="af-page-head"><div><h2>Minhas notas</h2></div><div class="af-page-head-actions" ${data.length ? "" : "hidden"}><button class="af-action-secondary" data-af-share="notas" title="Compartilhar" aria-label="Compartilhar notas"><i class="fa-brands fa-whatsapp"></i></button><button class="af-action-secondary is-danger" data-sync-action="delete-all-notes" title="Excluir todas" aria-label="Excluir todas as notas"><i class="fa-solid fa-trash-can"></i></button><button class="af-action-primary" data-nfce-open><i class="fa-solid fa-qrcode"></i> Ler nova nota</button></div></header><div class="af-quota-card"><span><i class="fa-solid fa-shield-halved"></i></span><div><strong>${data.length} ${data.length === 1 ? 'nota salva' : 'notas salvas'}</strong><small>${quotaText()}</small></div></div><div class="af-notes-grid">${data.length ? data.map(noteCard).join('') : '<div class="af-empty-note"><i class="fa-solid fa-receipt"></i><h3>Guarde sua primeira compra</h3><p>Use a foto do QR Code ou a chave de acesso.</p><button data-nfce-open>Ler nota fiscal</button></div>'}</div></section>`;
   }
   function noteCard(note) {
     const sent = (note.products || []).filter((product) => product.sentToPantry).length;
-    return `<article class="af-note-card" data-note-id="${esc(note.id)}"><header><div><small>${esc(note.state || 'NFC-e')} · ${esc(note.issueDate || '')}</small><h3>${esc(note.title || `Nota ${note.documentNumber || ''}`)}</h3><p>${esc(note.merchant || 'Estabelecimento identificado')}</p></div><strong>${money(note.total)}</strong></header><div class="af-note-metrics"><span><b>${note.products?.length || 0}</b> itens</span><span><b>${sent}</b> na despensa</span><span><b>${esc(note.documentNumber || '—')}</b> número</span></div><details><summary>Ver itens e informações <i class="fa-solid fa-chevron-down"></i></summary><div class="af-official-seal"><i class="fa-solid fa-lock"></i> Conteúdo oficial — somente leitura</div><div class="af-note-products">${(note.products || []).map((product) => `<div><span><strong>${esc(printedName(product))}</strong><small>${Number(product.quantity || 1).toLocaleString('pt-BR')} ${esc(product.unit || 'un')} · ${money(product.unitPrice)}</small></span><b>${money(product.total)}</b></div>`).join('')}</div><dl><div><dt>Chave</dt><dd>${esc(note.accessKey || '—')}</dd></div><div><dt>CNPJ</dt><dd>${esc(note.merchantDocument || '—')}</dd></div><div><dt>Série</dt><dd>${esc(note.series || '—')}</dd></div></dl></details><footer><button data-note-pantry="${esc(note.id)}"><i class="fa-solid fa-box-open"></i> Enviar à despensa</button><button data-note-list="${esc(note.id)}"><i class="fa-solid fa-list-check"></i> Gerar lista</button><button data-note-rename="${esc(note.id)}" aria-label="Renomear nota"><i class="fa-solid fa-pen"></i></button><button class="is-danger" data-note-delete="${esc(note.id)}" aria-label="Excluir nota"><i class="fa-regular fa-trash-can"></i></button></footer></article>`;
+    return `<article class="af-note-card" data-note-id="${esc(note.id)}"><header><div><small>${esc(note.state || 'NFC-e')} · ${esc(note.issueDate || '')}</small><h3>${esc(note.title || `Nota ${note.documentNumber || ''}`)}</h3><p>${esc(note.merchant || 'Estabelecimento identificado')}</p></div><strong>${money(note.total)}</strong></header><div class="af-note-metrics"><span><b>${note.products?.length || 0}</b> itens</span><span><b>${sent}</b> na despensa</span><span><b>${esc(note.documentNumber || '—')}</b> número</span></div><details><summary>Ver itens e informações <i class="fa-solid fa-chevron-down"></i></summary><div class="af-official-seal"><i class="fa-solid fa-lock"></i> ${note.source==='foto'?'Foto · sem validação fiscal':note.source==='xml'?'XML · sem validação fiscal':'Consulta fiscal'}</div><div class="af-note-products">${(note.products || []).map((product) => `<div><span><strong>${esc(printedName(product))}</strong><small>${Number(product.quantity || 1).toLocaleString('pt-BR')} ${esc(product.unit || 'un')} · ${money(product.unitPrice)}</small></span><b>${money(product.total)}</b></div>`).join('')}</div><dl><div><dt>Chave</dt><dd>${esc(note.accessKey || '—')}</dd></div><div><dt>CNPJ</dt><dd>${esc(note.merchantDocument || '—')}</dd></div><div><dt>Série</dt><dd>${esc(note.series || '—')}</dd></div></dl></details><footer><button data-note-pantry="${esc(note.id)}"><i class="fa-solid fa-box-open"></i> Enviar à despensa</button><button data-note-list="${esc(note.id)}"><i class="fa-solid fa-list-check"></i> Gerar lista</button><button data-note-rename="${esc(note.id)}" aria-label="Renomear nota"><i class="fa-solid fa-pen"></i></button><button class="is-danger" data-note-delete="${esc(note.id)}" aria-label="Excluir nota"><i class="fa-regular fa-trash-can"></i></button></footer></article>`;
   }
 
   function sendWholeNote(noteIdValue) {

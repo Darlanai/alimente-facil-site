@@ -8,12 +8,12 @@
   env = env || {};
   const windowRef = env.window || (typeof window !== 'undefined' ? window : null);
   const documentRef = env.document || (typeof document !== 'undefined' ? document : null);
-  const storage = env.storage || (windowRef ? windowRef.localStorage : null);
+  const storage = env.storage || (windowRef ? windowRef.sessionStorage : null);
   const fetchImpl = env.fetch || (windowRef ? windowRef.fetch.bind(windowRef) : null);
 
   if (!app) throw new Error('window.app não encontrado.');
   if (!documentRef) throw new Error('document não encontrado.');
-  if (!storage) throw new Error('localStorage não encontrado.');
+  if (!storage) throw new Error('sessionStorage não encontrado.');
   if (!fetchImpl) throw new Error('fetch não encontrado.');
   if (app.__premiumGateFixInstalled) return app;
 
@@ -207,18 +207,12 @@
 
     state.cloudLoadPromise = (async function () {
       try {
-        let payload = readLocalUserBackup(userId) || getLegacyPayloadForUser(user);
-        if (!payload) {
-          const initialState = cloneJson(app.defaultState || {}) || {};
-          delete initialState.user;
-          payload = {
-            schemaVersion: 1,
-            state: initialState,
-            activeListId: 'listaDaSemana',
-            activeModule: 'inicio'
-          };
-        }
-
+        const session = getToken();
+        const remote = await apiFetchJson('/api/app-state', {
+          method:'GET', cache:'no-store', headers:{Authorization:'Bearer '+session}
+        });
+        if (session !== getToken() || userId !== state.cloudOwnerId) throw new Error('Sessão alterada.');
+        const payload = windowRef.previewState(remote,userId,readLocalUserBackup(userId),app.defaultState);
         applyCloudPayload(payload, user);
         state.cloudLastSerialized = serializeCloudPayload(payload);
         state.cloudReady = true;
@@ -226,14 +220,9 @@
         originalSaveState();
         return true;
       } catch (error) {
-        const backup = readLocalUserBackup(userId) || getLegacyPayloadForUser(user);
-        if (backup) {
-          applyCloudPayload(backup, user);
-          originalSaveState();
-        }
         state.cloudReady = false;
-        console.error('Falha ao carregar dados salvos neste aparelho:', error);
-        return false;
+        if (state.cloudOwnerId === userId) forceLogoutToLanding();
+        throw new Error('Não foi possível sincronizar o painel. Entre novamente.');
       } finally {
         state.cloudLoading = false;
         state.cloudLoadPromise = null;
@@ -287,7 +276,7 @@
     const status = String(payload?.subscription?.status || '').toLowerCase();
     if (plan === PREMIUM_PLAN && status === 'active') return true;
     if (isTrialActivePayload(payload)) return true;
-    return payload?.access?.canPerformActions === true && status !== 'trial_expired';
+    return payload?.access?.unlimited === true;
   }
   function trialStatusMessage(payload) {
     const remaining = Number(payload?.subscription?.trialDaysRemaining || 0);
@@ -336,13 +325,13 @@
   function showPaymentGateModal(payload) {
     closePaymentGateModal();
     const source = payload && Object.keys(payload).length ? payload : (state.sessionPayload || payload || {});
-    if (isTrialActivePayload(source)) return false;
+    if (isTrialActivePayload(source) && !source.receiptLimit) return false;
     const expired = isTrialExpiredPayload(source);
     const checkoutUrl = getCheckoutUrl(source);
     const title = source?.title || (expired ? 'Seus 7 dias grátis terminaram' : 'Ative seu Premium');
     const message = source?.message || (expired
-      ? 'Seu teste sem cartão chegou ao fim. Seus dados continuam salvos: assine por R$ 9,90 por mês para voltar ao painel completo.'
-      : 'Assine o Premium por R$ 9,90 por mês para liberar o painel completo. Cancele quando quiser.');
+      ? 'Continue usando o painel grátis. Para consultar novas notas, assine por R$ 9,90 ao mês.'
+      : 'Assine o Premium por R$ 9,90 por mês para consultar novas notas. Cancele quando quiser.');
     const primaryLabel = expired ? 'ASSINAR POR R$ 9,90/MÊS' : 'ASSINAR PREMIUM';
 
     const overlay = documentRef.createElement('div');
@@ -356,7 +345,7 @@
       '  <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">',
       '    <p style="margin:0; color:var(--glass-text-primary); line-height:1.55;">' + message + '</p>',
       '    <div class="af-payment-gate-points" style="display:grid; gap:8px; padding:12px; border:1px solid rgba(255,255,255,.12); border-radius:16px; background:rgba(255,255,255,.04);">',
-      '      <div style="font-weight:700; color:#fff;">' + (expired ? 'Seus dados permanecem salvos' : 'Painel completo') + '</div>',
+      '      <div style="font-weight:700; color:#fff;">' + (expired ? 'Seus dados permanecem salvos' : '10 notas a cada 30 dias') + '</div>',
       '      <div style="color:#fff; opacity:.92;">R$ 9,90 por mês</div>',
       '      <div style="color:#fff; opacity:.92;">Cancele quando quiser</div>',
       '    </div>',
@@ -455,6 +444,7 @@
     state.cloudReady = false;
     state.cloudLoading = false;
     state.cloudOwnerId = '';
+    windowRef.resetPreview?.();
     state.cloudLastSerialized = '';
     if (state.cloudSaveTimer) {
       windowRef.clearTimeout(state.cloudSaveTimer);
@@ -475,19 +465,6 @@
     rawExitToLanding();
   }
 
-  function isAllowedPanelInteraction(target) {
-    if (!target || !target.closest) return false;
-    return Boolean(target.closest(ALLOWED_PANEL_SELECTOR));
-  }
-
-  function isInsidePanel(target) {
-    return Boolean(target && target.closest && target.closest(PANEL_ROOT_SELECTOR));
-  }
-
-  function isBasicLoggedIn() {
-    return Boolean(app.isLoggedIn && app.userPlan !== PREMIUM_PLAN);
-  }
-
   async function refreshAccessFromServer(force) {
     const token = getToken();
     if (!token) return null;
@@ -500,13 +477,7 @@
       const payload = await apiFetchJson('/api/auth/me', {
         headers: { Authorization: `Bearer ${token}` }
       });
-      const plan = await applySessionPayload(payload);
-      if (plan === PREMIUM_PLAN) {
-        closePaymentGateModal();
-      } else if (isTrialExpiredPayload(payload)) {
-        if (app.isAppMode) rawExitToLanding();
-        windowRef.setTimeout(function () { showPaymentGateModal(payload); }, 40);
-      }
+      await applySessionPayload(payload);
       return payload;
     } catch (error) {
       forceLogoutToLanding();
@@ -532,7 +503,7 @@
         });
         setSession(payload.token || getToken(), payload.user);
         const plan = await applySessionPayload(payload);
-        if (plan === PREMIUM_PLAN) {
+        if (payload.subscription?.status === 'active') {
           closePaymentGateModal();
           rawEnterPanelHome();
           originalShowNotification('Premium ativado com sucesso! ✨', 'success');
@@ -618,19 +589,12 @@
         method: 'POST',
         body: JSON.stringify({ email, password })
       });
+      documentRef.getElementById('login-password').value='';
       setSession(payload.token, payload.user);
-      const plan = await applySessionPayload(payload);
+      await applySessionPayload(payload);
       originalCloseAllModals();
-      if (plan === PREMIUM_PLAN) {
-        rawEnterPanelHome();
-        documentRef.dispatchEvent(new CustomEvent('af:auth-success', { detail: { user: app.state?.user || payload.user, source: 'login' } }));
-        originalShowNotification('Login premium realizado com sucesso.', 'success');
-      } else {
-        rawExitToLanding();
-        windowRef.setTimeout(function () { showPaymentGateModal(payload); }, 60);
-        documentRef.dispatchEvent(new CustomEvent('af:auth-success', { detail: { user: app.state?.user || payload.user, source: 'login' } }));
-        originalShowNotification(isTrialExpiredPayload(payload) ? 'Seu teste grátis terminou.' : 'O acesso completo exige Premium.', 'info');
-      }
+      rawEnterPanelHome();
+      documentRef.dispatchEvent(new CustomEvent('af:auth-success', {detail:{user: app.state?.user || payload.user,source:'login'}}));
     } catch (error) {
       showInlineError('login-form', error?.payload?.message || error.message || 'Não foi possível fazer login.', 'error');
     }
@@ -685,15 +649,12 @@
   };
 
   app.enterAppMode = function enterAppMode() {
-    if (app.userPlan === PREMIUM_PLAN) {
-      return rawEnterPanelHome();
-    }
-    rawEnterPanelHome();
-    windowRef.setTimeout(function () { showPaymentGateModal({}); }, 40);
+    if (!app.isLoggedIn) return app.showAuthModal?.();
+    return rawEnterPanelHome();
   };
 
   app.activateModuleAndRender = function activateModuleAndRender(moduleKey) {
-    if (app.userPlan === PREMIUM_PLAN || moduleKey === 'configuracoes') {
+    if (app.isLoggedIn) {
       app.activeModule = moduleKey || 'inicio';
 
       if (typeof app.activateModuleUI === 'function') {
@@ -718,12 +679,7 @@
       return;
     }
 
-    app.activeModule = 'inicio';
-    rawEnterPanelHome();
-
-    if (moduleKey && moduleKey !== 'inicio' && moduleKey !== 'configuracoes') {
-      windowRef.setTimeout(function () { showPaymentGateModal({}); }, 20);
-    }
+    app.showAuthModal?.();
   };
 
   app.handleStartButtonClick = async function handleStartButtonClick() {
@@ -738,11 +694,7 @@
         if (typeof app.showAuthModal === 'function') app.showAuthModal();
         return;
       }
-      if (isPremiumPayload(payload)) {
-        rawEnterPanelHome();
-      } else if (isTrialExpiredPayload(payload) || payload?.subscription?.paymentRequired) {
-        rawEnterPanelHome(); windowRef.setTimeout(function () { showPaymentGateModal(payload); }, 40);
-      } else { rawEnterPanelHome(); }
+      rawEnterPanelHome();
     } catch (_error) {
       if (typeof app.showAuthModal === 'function') app.showAuthModal();
     }
@@ -805,31 +757,7 @@
     });
   }
 
-  function gatePanelClick(event) {
-    if (!isBasicLoggedIn()) return;
-    const target = event.target;
-    if (!isInsidePanel(target)) return;
-    if (isAllowedPanelInteraction(target)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
-    showPaymentGateModal({});
-  }
-
-  function gatePanelSubmit(event) {
-    if (!isBasicLoggedIn()) return;
-    const target = event.target;
-    if (!isInsidePanel(target)) return;
-    if (target && target.closest && target.closest('#module-configuracoes, #config-detail-desktop, #detail-modal, #config-save-profile-btn, #config-open-forgot-password-btn, #config-open-forgot-password-btn-modal, #config-delete-account-btn, #config-delete-account-btn-modal')) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
-    showPaymentGateModal({});
-  }
-
   function bootWatchers() {
-    documentRef.addEventListener('click', gatePanelClick, true);
-    documentRef.addEventListener('submit', gatePanelSubmit, true);
     if (windowRef) {
       windowRef.addEventListener('focus', function () {
         if (app.isLoggedIn) refreshAccessFromServer(false).catch(function () { return null; });

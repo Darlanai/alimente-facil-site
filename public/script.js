@@ -222,58 +222,6 @@ initDockMenu() {
 
 initPWA() {
 
-            if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('./service-worker.js').catch(() => {  });
-                });
-            }
-
-            let deferredPrompt = null;
-            const installMenu = document.getElementById('pwa-install-menu');
-            const floatingBanner = document.getElementById('pwa-floating-banner');
-            const closeBannerBtn = document.getElementById('pwa-banner-close-btn');
-
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredPrompt = e;
-                if (installMenu) installMenu.style.display = 'flex';
-
-                if (floatingBanner) floatingBanner.style.display = 'flex';
-            });
-
-            window.addEventListener('appinstalled', () => {
-                deferredPrompt = null;
-                if (installMenu) installMenu.style.display = 'none';
-                if (floatingBanner) floatingBanner.style.display = 'none';
-                this.showNotification('Alimente Fácil instalado com sucesso! ✅', 'success');
-            });
-
-            if (closeBannerBtn) {
-                closeBannerBtn.addEventListener('click', () => {
-                    floatingBanner.style.display = 'none';
-                });
-            }
-
-            document.querySelectorAll('.btn-install-pwa, #pwa-install-menu').forEach(btn => {
-                btn.addEventListener('click', async (ev) => {
-                    ev.preventDefault(); ev.stopPropagation();
-                    document.getElementById('menuItems')?.classList.remove('open');
-                    document.getElementById('hamburger')?.classList.remove('open');
-
-                    if (!deferredPrompt) {
-                        this.showNotification('Para instalar: Vá no menu do navegador ⋮ e clique em "Adicionar à tela inicial".', 'info');
-                        return;
-                    }
-
-                    deferredPrompt.prompt();
-                    try { await deferredPrompt.userChoice; } catch (e) {  }
-
-                    deferredPrompt = null;
-                    if (installMenu) installMenu.style.display = 'none';
-                    if (floatingBanner) floatingBanner.style.display = 'none';
-                });
-            });
-
             document.querySelectorAll('[data-action="open-plans"]').forEach((el) => {
                 el.addEventListener('click', (e) => {
                     e.preventDefault(); e.stopPropagation();
@@ -289,14 +237,14 @@ initPWA() {
                     isAppMode: this.isAppMode, isLoggedIn: this.isLoggedIn, userPlan: this.userPlan,
                     activeModule: this.activeModule, activeListId: this.activeListId, data: this.state
                 };
-                localStorage.setItem('alimenteFacilState_vFinal', JSON.stringify(stateToSave));
-                localStorage.setItem('themePreference', document.body.classList.contains('lua-mode') ? 'lua' : 'sol');
+                sessionStorage.setItem('alimenteFacilState_vFinal', JSON.stringify(stateToSave));
+                sessionStorage.setItem('themePreference', document.body.classList.contains('lua-mode') ? 'lua' : 'sol');
             } catch (e) { console.error("Erro ao salvar o estado:", e); }
         },
 
         loadState() {
             try {
-                const savedState = localStorage.getItem('alimenteFacilState_vFinal');
+                const savedState = sessionStorage.getItem('alimenteFacilState_vFinal');
                 if (savedState) {
                     const parsedState = JSON.parse(savedState);
                     this.isAppMode = parsedState.isAppMode || false;
@@ -966,14 +914,14 @@ updateStartButton() {
 
         forceCleanFakeAuthState() {
             try {
-                const raw = localStorage.getItem('alimenteFacilState_vFinal');
+                const raw = sessionStorage.getItem('alimenteFacilState_vFinal');
                 if (!raw) return;
                 const parsed = JSON.parse(raw);
-                if (parsed.isLoggedIn && parsed.userPlan === 'premium' && !localStorage.getItem('alimenteFacilAuthToken')) {
+                if (parsed.isLoggedIn && parsed.userPlan === 'premium' && !sessionStorage.getItem('alimenteFacilAuthToken')) {
                     parsed.isLoggedIn = false;
                     parsed.userPlan = 'free';
                     parsed.isAppMode = false;
-                    localStorage.setItem('alimenteFacilState_vFinal', JSON.stringify(parsed));
+                    sessionStorage.setItem('alimenteFacilState_vFinal', JSON.stringify(parsed));
                     this.isLoggedIn = false;
                     this.userPlan = 'free';
                     this.isAppMode = false;
@@ -988,7 +936,7 @@ updateStartButton() {
         },
 
         applySavedTheme() {
-            const savedTheme = localStorage.getItem('themePreference');
+            const savedTheme = sessionStorage.getItem('themePreference');
             if (savedTheme === 'lua') { document.body.classList.add('lua-mode'); }
             else { document.body.classList.remove('lua-mode'); }
             this.updateThemeIcons();
@@ -1588,7 +1536,7 @@ renderListas(container) {
         <div class="master-detail-layout" id="list-manager">
             <div class="md-list-column dashboard-card">
                 <div class="card-header">
-                    <h3><i class="fa-solid fa-list-ul"></i> Minhas Listas</h3>
+                    <h3><i class="fa-solid fa-list-ul"></i> Minhas listas</h3>
                 </div>
                 <div class="card-content">
                     <button class="btn btn-secondary btn-create-list" style="width:100%; margin-bottom: 1rem;">
@@ -1640,7 +1588,7 @@ renderListas(container) {
             if (listaAtual) {
                 listNameValue = listaAtual.nome;
                 container.innerHTML = listaAtual.items.map(item => this.createListaItemHTML(item)).join('');
-                if (listaAtual.items.length === 0) { container.innerHTML = '<p class="empty-list-message">Lista vazia.</p>'; }
+                if (listaAtual.items.length === 0) { container.innerHTML = '<p class="empty-list-message">Sua lista ainda está vazia.</p><button type="button" class="cafe-action" data-add-first>Adicionar item</button>'; }
             } else { container.innerHTML = '<p class="empty-list-message">Adicione itens para criar sua lista.</p>'; }
             nomeContainer.innerHTML = `<input type="text" id="widget-list-name-input" value="${this.escapeHtml(listNameValue)}" placeholder="${listNamePlaceholder}" aria-label="Nome da lista ativa">`;
             const widgetInput = nomeContainer.querySelector('#widget-list-name-input');
@@ -1729,7 +1677,7 @@ actionsHTML = `
                 modalBody.setAttribute('data-list-id', listId);
                 modalBody.innerHTML = lista.items.map(item => this.createListaItemHTML(item)).join('');
                 if (lista.items.length === 0) {
-                    modalBody.innerHTML = '<p class="empty-list-message">Lista vazia.</p>';
+                    modalBody.innerHTML = '<p class="empty-list-message">Sua lista ainda está vazia.</p><button type="button" class="cafe-action" data-add-first>Adicionar item</button>';
                 }
                 this.initSortableItems('list-view-modal-body');
             }
@@ -2286,46 +2234,20 @@ renderPlanejador(container) {
             const greeting = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
             const userName = this.state.user.nome || 'Usuário';
             const isDemo = !this.isLoggedIn;
+            const stats = {lista:Object.keys(this.state.listas||{}).length,despensa:this.state.despensa?.length||0,notas:this.state.notasFiscais?.length||0};
             container.innerHTML = `
-                <div class="welcome-section${isDemo ? ' is-demo' : ''}">
-                    <div class="welcome-header">
-                        <h2>${isDemo ? 'Demonstração do painel' : `${greeting}, <strong>${this.escapeHtml(userName)}</strong>.`}</h2>
-                        <p class="welcome-subtitle">${isDemo ? 'Crie sua conta para visualizar e salvar seus dados reais.' : 'Painel de Controle'}</p>
-                    </div>
-                </div>
-                <div class="quick-actions-grid quick-actions-grid--six">
-                    <div class="action-card list" data-module-target="lista">
-                        <i class="fa-solid fa-cart-shopping"></i>
-                        <span>Listas</span>
-                        <small>Compras</small>
-                    </div>
-                    <div class="action-card pantry" data-module-target="despensa">
-                        <i class="fa-solid fa-box-archive"></i>
-                        <span>Despensa</span>
-                        <small>Estoque</small>
-                    </div>
-                    <div class="action-card recipe" data-module-target="receitas">
-                        <i class="fa-solid fa-utensils"></i>
-                        <span>Receitas</span>
-                        <small>Catálogo</small>
-                    </div>
-                    <div class="action-card planner" data-module-target="planejador">
-                        <i class="fa-solid fa-calendar-days"></i>
-                        <span>Planejador</span>
-                        <small>Cardápio</small>
-                    </div>
-                    <div class="action-card analytics" data-module-target="analises">
-                        <i class="fa-solid fa-chart-pie"></i>
-                        <span>Análises</span>
-                        <small>Gastos</small>
-                    </div>
-                    <div class="action-card notes" data-module-target="notas">
-                        <i class="fa-solid fa-receipt"></i>
-                        <span>Minhas Notas</span>
-                        <small>Histórico fiscal</small>
-                    </div>
-                </div>
-            `;
+              <div class="mesa-home">
+                <div class="af-today">${new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'}).format(new Date())}</div>
+                <h2>${isDemo?'Seu painel':greeting+', '+this.escapeHtml(userName.split(' ')[0])+'.'}</h2>
+                <div class="pantry-pair"><section class="mesa-hero"><div><h3>Guardar compras</h3><p>Leia o QR Code e escolha os produtos.</p><button data-nfce-open><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 14v3h3v4h3m0-7v1m-7 6h.5"/></svg>Ler nota fiscal</button></div></section>
+
+                <div class="mesa-links"><button data-module-target="lista"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l3 12h11l2-8H7M9 20h.1M18 20h.1"/></svg><span>Listas</span><small>${stats.lista}</small></button>
+<button data-module-target="despensa"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v5H3zM5 9v12h14V9M10 13h4"/></svg><span>Despensa</span><small>${stats.despensa}</small></button>
+<button data-module-target="notas"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2ZM9 9h6m-6 4h4"/></svg><span>Minhas notas</span><small>${stats.notas}</small></button>
+</div></div><div class="mesa-links tools-row"><button data-module-target="receitas"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v3M6 6v15h12V6M10 3h4M3 12h3m12 0h3M9 16h6"/></svg><span>Receitas</span></button>
+<button data-module-target="planejador"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2"/></svg><span>Planejador</span></button>
+<button data-module-target="analises"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v17h17M8 15v-3m5 3V8m5 7V5"/></svg><span>Análises</span></button>
+</div></div>`;
             this.renderOrcamento();
         },
 
@@ -2344,8 +2266,8 @@ renderOrcamento() {
             const barFill = document.getElementById('budget-bar-fill-display');
             const budgetInput = document.getElementById('budget-total-input');
 
-            if(totalDisplay) totalDisplay.textContent = parseFloat(totalOrcamento).toFixed(0);
-            if(spentDisplay) spentDisplay.textContent = valorTotalDespensa.toFixed(2);
+            if(totalDisplay) totalDisplay.textContent = Number(totalOrcamento).toLocaleString('pt-BR',{maximumFractionDigits:2});
+            if(spentDisplay) spentDisplay.textContent = valorTotalDespensa.toFixed(2).replace('.',',');
 
             if(barFill) {
                 barFill.style.width = `${Math.min(percent, 100)}%`;
@@ -3483,6 +3405,7 @@ handleSaveRecipe() {
          },
 
         initSortableItems(containerId) {
+            if (typeof Sortable === "undefined") return;
             const el = document.getElementById(containerId);
             if (!el) return;
             if (el.sortableInstance) { el.sortableInstance.destroy(); }
@@ -3508,11 +3431,12 @@ handleSaveRecipe() {
         },
 
         initSortableModules(containerId) {
+            if (typeof Sortable === "undefined") return;
              const el = document.getElementById(containerId); if(!el) return;
              if (el.sortableInstanceModules) { el.sortableInstanceModules.destroy(); }
              if (window.innerWidth < 992) return;
-             el.sortableInstanceModules = new Sortable(el, { group: 'dashboard-modules', animation: 200, handle: '.card-header, .planner-header', filter: '.card-actions, .card-actions *, .icon-button', ghostClass: 'sortable-ghost', chosenClass: 'sortable-chosen', onEnd: (evt) => { localStorage.setItem('moduleOrder', JSON.stringify(el.sortableInstanceModules.toArray())); } });
-             const savedOrder = JSON.parse(localStorage.getItem('moduleOrder')); if (savedOrder) { el.sortableInstanceModules.sort(savedOrder); }
+             el.sortableInstanceModules = new Sortable(el, { group: 'dashboard-modules', animation: 200, handle: '.card-header, .planner-header', filter: '.card-actions, .card-actions *, .icon-button', ghostClass: 'sortable-ghost', chosenClass: 'sortable-chosen', onEnd: (evt) => { sessionStorage.setItem('moduleOrder', JSON.stringify(el.sortableInstanceModules.toArray())); } });
+             const savedOrder = JSON.parse(sessionStorage.getItem('moduleOrder')); if (savedOrder) { el.sortableInstanceModules.sort(savedOrder); }
         },
 
         openListNameModal({ title = 'Nome da lista', placeholder = 'Digite...', initialValue = '', confirmText = 'Salvar', onConfirm }) {
@@ -3865,8 +3789,8 @@ async callGeminiAPI(userText) {
             const assistant = {
                 widget, toggleBtn, closeBtn, homeBtn, bodyEl, input,
                 shortcuts: [
-                    ['Ingredientes','__list_with_items__'],
-                    ['Lista automática','Monte uma lista automática para 2 pessoas por 7 dias'],
+                    ['Montar lista','__list_with_items__'],
+                    ['Semana a dois','Monte uma lista automática para 2 pessoas por 7 dias'],
                     ['Criar receita','__recipe_with_items__'],
                     ['Minha despensa','Abrir minha despensa']
                 ],
@@ -3889,11 +3813,11 @@ async callGeminiAPI(userText) {
                     this.shortcuts.forEach(([label,question])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>question==='__list_with_items__'?this.requestIngredients():question==='__recipe_with_items__'?this.requestRecipeIngredients():this.ask(question));wrap.appendChild(b)});
                     this.bodyEl.appendChild(wrap); this.scroll();
                 },
-                requestIngredients(){if(window.AF_ASSISTANT_ENGINE?.memory)window.AF_ASSISTANT_ENGINE.memory.awaiting='list_items';this.renderMessage('🛒 Digite os produtos do seu jeito. Exemplo: <strong>arroz 2 kg, feijão 1 kg, leite 2 litros e ovos 1 dúzia</strong>. Eu reconheço os itens, quantidades e unidades. ✨','bot');this.input.placeholder='Digite os ingredientes e quantidades...';this.input.focus()},
-                requestRecipeIngredients(){if(window.AF_ASSISTANT_ENGINE?.memory)window.AF_ASSISTANT_ENGINE.memory.awaiting='recipe_items';this.renderMessage('🍳 Diga o prato que deseja ou os ingredientes disponíveis. Exemplo: <strong>quero uma receita rápida com frango, batata e cenoura na airfryer</strong>. Eu combino o pedido, o modo de preparo e seu perfil alimentar. 😋','bot');this.input.placeholder='Qual receita ou ingredientes você quer usar?';this.input.focus()},
+                requestIngredients(){if(window.AF_ASSISTANT_ENGINE?.memory)window.AF_ASSISTANT_ENGINE.memory.awaiting='list_items';this.renderMessage('Quais produtos entram na lista? Por exemplo, <strong>arroz 2 kg, feijão 1 kg, leite 2 litros e ovos 1 dúzia</strong>. Eu reconheço os itens, quantidades e unidades. ✨','bot');this.input.placeholder='Digite os ingredientes e quantidades...';this.input.focus()},
+                requestRecipeIngredients(){if(window.AF_ASSISTANT_ENGINE?.memory)window.AF_ASSISTANT_ENGINE.memory.awaiting='recipe_items';this.renderMessage('Qual prato você quer fazer? Por exemplo, <strong>quero uma receita rápida com frango, batata e cenoura na airfryer</strong>. Eu combino o pedido, o modo de preparo e seu perfil alimentar. 😋','bot');this.input.placeholder='Qual receita ou ingredientes você quer usar?';this.input.focus()},
                 welcome(){
                     this.bodyEl.innerHTML='';
-                    this.renderMessage('<strong>Olá, eu sou a CozIA.</strong><br>Escreva com calma ou use um atalho para começar.');
+                    this.renderMessage('<strong>O que vamos preparar?</strong><br>Me conte o que tem em casa ou escolha uma opção.');
                     this.renderShortcuts();
                 },
                 context(){return {loggedIn:!!app.isLoggedIn,state:app.state||{},plan:app.userPlan||'free'}},
@@ -3943,19 +3867,20 @@ async callGeminiAPI(userText) {
                     if(action==='planner_to_list'){ this.ask('Como gerar uma lista a partir do planejador?'); return; }
                     const modules={nav_lista:'lista',nav_despensa:'despensa',nav_receitas:'receitas',nav_planejador:'planejador',nav_analises:'analises'};
                     if(modules[action]){
-                        if(!app.isLoggedIn){ this.renderMessage('🔐 Para abrir seus dados reais, entre ou crie uma conta. Vou continuar daqui depois da autenticação.','bot'); try{localStorage.setItem('afAssistantGuestDraft',JSON.stringify({type:'nav_module',payload:{module:modules[action]},createdAt:new Date().toISOString()}))}catch(_error){} this.close();app.showAuthModal();return; }
+                        if(!app.isLoggedIn){ this.renderMessage('🔐 Para abrir seus dados reais, entre ou crie uma conta. Vou continuar daqui depois da autenticação.','bot'); try{sessionStorage.setItem('afAssistantGuestDraft',JSON.stringify({type:'nav_module',payload:{module:modules[action]},createdAt:new Date().toISOString()}))}catch(_error){} this.close();app.showAuthModal();return; }
                         app.enterAppMode?.(); app.activateModuleAndRender?.(modules[action]); this.close();
                     }
                 },
                 scroll(){this.bodyEl.scrollTop=this.bodyEl.scrollHeight},
-                open(){this.widget.classList.add('af-open');document.body.classList.add('af-assistant-open');this.widget.setAttribute('aria-hidden','false');if(!this.bodyEl.children.length)this.welcome();setTimeout(()=>this.input.focus(),120)},
-                close(){this.widget.classList.remove('af-open');document.body.classList.remove('af-assistant-open');this.widget.setAttribute('aria-hidden','true')},
+                open(){this.toggleBtn.setAttribute('aria-expanded','true');this.widget.classList.add('af-open');document.body.classList.add('af-assistant-open');this.widget.setAttribute('aria-hidden','false');if(!this.bodyEl.children.length)this.welcome();if(innerWidth>760)setTimeout(()=>{if(this.widget.classList.contains('af-open'))this.input.focus()},120)},
+                close(){this.toggleBtn.setAttribute('aria-expanded','false');this.widget.classList.remove('af-open');document.body.classList.remove('af-assistant-open');this.widget.setAttribute('aria-hidden','true')},
                 toggle(){this.widget.classList.contains('af-open')?this.close():this.open()},
-                restart(){this.welcome()}
+                restart(){if(window.AF_ASSISTANT_ENGINE?.memory) window.AF_ASSISTANT_ENGINE.memory.awaiting=null;this.input.value='';this.input.placeholder='Pergunte à CozIA';this.welcome()}
             };
             toggleBtn.addEventListener('click',e=>{if(toggleBtn.classList.contains('is-dragging'))return;e.preventDefault();assistant.toggle()});
             closeBtn.addEventListener('click',()=>assistant.close());
             homeBtn.addEventListener('click',()=>assistant.restart());
+            document.addEventListener('keydown',e=>{if(e.key==='Escape'&&widget.classList.contains('af-open')){assistant.close();toggleBtn.focus()}});
             form.addEventListener('submit',e=>{e.preventDefault();assistant.ask(input.value)});
             input.addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();assistant.ask(input.value)}});
             if(voiceBtn){
@@ -4132,8 +4057,8 @@ const ALL_ITEMS_DATA = [
                 listSortMode: this.listSortMode || 'date_desc',
                 data: this.state
             };
-            localStorage.setItem('alimenteFacilState_vFinal', JSON.stringify(stateToSave));
-            localStorage.setItem('themePreference', document.body.classList.contains('lua-mode') ? 'lua' : 'sol');
+            sessionStorage.setItem('alimenteFacilState_vFinal', JSON.stringify(stateToSave));
+            sessionStorage.setItem('themePreference', document.body.classList.contains('lua-mode') ? 'lua' : 'sol');
         } catch (e) { console.error('Erro ao salvar estado', e); }
     };
 
@@ -4165,7 +4090,7 @@ const ALL_ITEMS_DATA = [
         container.innerHTML = `
             <div class="master-detail-layout" id="list-manager">
                 <div class="md-list-column dashboard-card">
-                    <div class="card-header"><h3><i class="fa-solid fa-list-ul"></i> Minhas Listas</h3></div>
+                    <div class="card-header"><h3><i class="fa-solid fa-list-ul"></i> Minhas listas</h3></div>
                     <div class="card-content">
                         <div style="display:flex; gap:.65rem; align-items:center; margin-bottom:1rem;">
                             <button class="btn btn-secondary btn-create-list" style="flex:1; margin:0;"><i class="fa-solid fa-plus"></i> Nova Lista</button>
@@ -4191,7 +4116,7 @@ const ALL_ITEMS_DATA = [
                             <div class="form-group form-group-small"><label>Qtd</label><input type="number" id="lista-form-qtd-full" value="1" min="0.1" step="any"></div>
                             <div class="form-group form-group-small"><label>Unid</label><select id="lista-form-unid-full"><option value="un">un</option><option value="kg">kg</option><option value="g">g</option><option value="L">L</option><option value="ml">ml</option><option value="pct">pct</option><option value="cx">cx</option></select></div>
                             <div class="form-group form-group-medium"><label>Valor</label><input type="text" id="lista-form-valor-full" placeholder="0.00"></div>
-                            <button type="submit" class="btn btn-primary btn-add-item" id="lista-add-item-btn-full"><i class="fa-solid fa-plus"></i></button>
+                            <button type="submit" class="btn btn-primary btn-add-item" id="lista-add-item-btn-full" aria-label="Adicionar à lista"><i class="fa-solid fa-plus"></i></button>
                         </form>
                     </div>
                     <div class="card-content no-padding-top" id="lista-items-full" data-group="shared-items" data-list-type="lista"><div class="empty-state-placeholder"><p>Selecione uma lista ao lado para ver os itens.</p></div></div>
@@ -4248,7 +4173,7 @@ const ALL_ITEMS_DATA = [
         const modalBody = document.getElementById('list-view-modal-body');
         if (modalBody && modalBody.dataset.listId === listId && document.getElementById('list-view-modal')?.classList.contains('is-visible')) {
             const lista = this.state.listas[listId];
-            modalBody.innerHTML = (lista?.items || []).map(item => this.createListaItemHTML(item)).join('') || '<p class="empty-list-message">Lista vazia.</p>';
+            modalBody.innerHTML = (lista?.items || []).map(item => this.createListaItemHTML(item)).join('') || '<p class="empty-list-message">Sua lista ainda está vazia.</p><button type="button" class="cafe-action" data-add-first>Adicionar item</button>';
             this.initSortableItems('list-view-modal-body');
         }
         this.renderListaWidget();
@@ -4308,7 +4233,7 @@ const ALL_ITEMS_DATA = [
         if (idInput) idInput.value = listId;
         if (body) {
             body.dataset.listId = listId;
-            body.innerHTML = (lista.items || []).map(item => this.createListaItemHTML(item)).join('') || '<p class="empty-list-message">Lista vazia.</p>';
+            body.innerHTML = (lista.items || []).map(item => this.createListaItemHTML(item)).join('') || '<p class="empty-list-message">Sua lista ainda está vazia.</p><button type="button" class="cafe-action" data-add-first>Adicionar item</button>';
             this.initSortableItems('list-view-modal-body');
         }
         this.openModal('list-view-modal');
@@ -4649,7 +4574,7 @@ const ALL_ITEMS_DATA = [
     app.loadState = function() {
         baseLoadStatePremium();
         let parsedSortState = null;
-        try { parsedSortState = JSON.parse(localStorage.getItem('alimenteFacilState_vFinal') || '{}'); } catch (e) {}
+        try { parsedSortState = JSON.parse(sessionStorage.getItem('alimenteFacilState_vFinal') || '{}'); } catch (e) {}
         this.recipeSortMode = parsedSortState?.recipeSortMode || this.recipeSortMode || 'name_asc';
         this.pantrySortMode = parsedSortState?.pantrySortMode || this.pantrySortMode || 'validade_asc';
     };
@@ -4667,8 +4592,8 @@ const ALL_ITEMS_DATA = [
                 pantrySortMode: this.pantrySortMode || 'validade_asc',
                 data: this.state
             };
-            localStorage.setItem('alimenteFacilState_vFinal', JSON.stringify(stateToSave));
-            localStorage.setItem('themePreference', document.body.classList.contains('lua-mode') ? 'lua' : 'sol');
+            sessionStorage.setItem('alimenteFacilState_vFinal', JSON.stringify(stateToSave));
+            sessionStorage.setItem('themePreference', document.body.classList.contains('lua-mode') ? 'lua' : 'sol');
         } catch (e) { console.error('Erro ao salvar estado', e); }
     };
 
@@ -4756,10 +4681,10 @@ const ALL_ITEMS_DATA = [
         container.innerHTML = `
             <div class="master-detail-layout" id="list-manager">
                 <div class="md-list-column dashboard-card">
-                    <div class="card-header"><h3><i class="fa-solid fa-list-ul"></i> Minhas Listas</h3></div>
+                    <div class="card-header"><h3><i class="fa-solid fa-list-ul"></i> Minhas listas</h3></div>
                     <div class="card-content">
                         <div class="module-toolbar">
-                            <button class="btn btn-secondary btn-create-list luxury-create-btn"><i class="fa-solid fa-plus"></i><span>Nova Lista</span></button>
+                            <button class="btn btn-secondary btn-create-list luxury-create-btn"><i class="fa-solid fa-plus"></i><span>Nova lista</span></button>
                             <button class="icon-button luxury-sort-btn list-cycle-sort-btn" title="Organizar listas"><i class="fa-solid ${sortMeta.icon}"></i></button>
                             <div class="sort-chip"><strong>${sortMeta.label}</strong></div>
                         </div>
@@ -4778,7 +4703,7 @@ const ALL_ITEMS_DATA = [
                             <div class="form-group form-group-small"><label>Qtd</label><input type="number" id="lista-form-qtd-full" value="1" min="0.1" step="any"></div>
                             <div class="form-group form-group-small"><label>Unid</label><select id="lista-form-unid-full"><option value="un">un</option><option value="kg">kg</option><option value="g">g</option><option value="L">L</option><option value="ml">ml</option><option value="pct">pct</option><option value="cx">cx</option></select></div>
                             <div class="form-group form-group-medium"><label>Valor</label><input type="text" id="lista-form-valor-full" placeholder="0.00"></div>
-                            <button type="submit" class="btn btn-primary btn-add-item" id="lista-add-item-btn-full"><i class="fa-solid fa-plus"></i></button>
+                            <button type="submit" class="btn btn-primary btn-add-item" id="lista-add-item-btn-full" aria-label="Adicionar à lista"><i class="fa-solid fa-plus"></i></button>
                         </form>
                     </div>
                     <div class="card-content no-padding-top" id="lista-items-full" data-group="shared-items" data-list-type="lista"><div class="empty-state-placeholder"><p>Selecione uma lista ao lado para ver os itens.</p></div></div>
@@ -4799,7 +4724,7 @@ const ALL_ITEMS_DATA = [
                     <div class="card-header"><h3><i class="fa-solid fa-box-archive"></i> Despensa</h3></div>
                     <div class="card-content">
                         <div class="module-toolbar">
-                            <button class="btn btn-secondary btn-create-list add-item-despensa-btn luxury-create-btn"><i class="fa-solid fa-plus"></i><span>Novo Item</span></button>
+                            <button class="btn btn-secondary btn-create-list add-item-despensa-btn luxury-create-btn"><i class="fa-solid fa-plus"></i><span>Novo item</span></button>
                             <button class="icon-button luxury-sort-btn pantry-cycle-sort-btn" title="Organizar despensa"><i class="fa-solid ${sortMeta.icon}"></i></button>
                             <div class="sort-chip"><strong>${sortMeta.label}</strong></div>
                         </div>
@@ -4809,7 +4734,7 @@ const ALL_ITEMS_DATA = [
                 <div class="md-detail-column dashboard-card" id="despensa-detail-desktop">
                     <div class="empty-state-placeholder">
                         <i class="fa-solid fa-box-open" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.45;"></i>
-                        <p>Selecione um item da despensa para abrir um visual limpo e detalhado.</p>
+                        <p>Escolha um produto para conferir a quantidade e a validade.</p>
                     </div>
                 </div>
             </div>`;
@@ -4829,7 +4754,7 @@ const ALL_ITEMS_DATA = [
                     <div class="card-header"><h3><i class="fa-solid fa-utensils"></i> Receitas</h3></div>
                     <div class="card-content">
                         <div class="module-toolbar">
-                            <button class="btn btn-secondary add-recipe-btn luxury-create-btn"><i class="fa-solid fa-plus"></i><span>Nova Receita</span></button>
+                            <button class="btn btn-secondary add-recipe-btn luxury-create-btn"><i class="fa-solid fa-plus"></i><span>Nova receita</span></button>
                             <button class="icon-button luxury-sort-btn recipe-cycle-sort-btn" title="Organizar receitas"><i class="fa-solid ${sortMeta.icon}"></i></button>
                             <div class="sort-chip"><strong>${sortMeta.label}</strong></div>
                         </div>
@@ -5036,10 +4961,10 @@ const ALL_ITEMS_DATA = [
         container.innerHTML = `
             <div class="master-detail-layout" id="list-manager">
                 <div class="md-list-column dashboard-card">
-                    <div class="card-header"><h3><i class="fa-solid fa-list-ul"></i> Minhas Listas</h3></div>
+                    <div class="card-header"><h3><i class="fa-solid fa-list-ul"></i> Minhas listas</h3></div>
                     <div class="card-content">
                         <div class="module-toolbar module-toolbar--ultra">
-                            <button class="btn btn-secondary btn-create-list luxury-create-btn"><i class="fa-solid fa-plus"></i><span>Nova Lista</span></button>
+                            <button class="btn btn-secondary btn-create-list luxury-create-btn"><i class="fa-solid fa-plus"></i><span>Nova lista</span></button>
                             <button class="icon-button luxury-sort-btn list-cycle-sort-btn" title="Organizar listas: ${sortMeta.label}" aria-label="Organizar listas: ${sortMeta.label}">
                                 <i class="fa-solid fa-arrow-up-short-wide"></i>
                             </button>
@@ -5059,7 +4984,7 @@ const ALL_ITEMS_DATA = [
                             <div class="form-group form-group-small"><label>Qtd</label><input type="number" id="lista-form-qtd-full" value="1" min="0.1" step="any"></div>
                             <div class="form-group form-group-small"><label>Unid</label><select id="lista-form-unid-full">${unitOptions.map(u => `<option value="${u}">${u}</option>`).join('')}</select></div>
                             <div class="form-group form-group-medium"><label>Valor</label><input type="text" id="lista-form-valor-full" placeholder="0.00"></div>
-                            <button type="submit" class="btn btn-primary btn-add-item" id="lista-add-item-btn-full"><i class="fa-solid fa-plus"></i></button>
+                            <button type="submit" class="btn btn-primary btn-add-item" id="lista-add-item-btn-full" aria-label="Adicionar à lista"><i class="fa-solid fa-plus"></i></button>
                         </form>
                     </div>
                     <div class="card-content no-padding-top" id="lista-items-full" data-group="shared-items" data-list-type="lista"><div class="empty-state-placeholder"><p>Selecione uma lista ao lado para ver os itens.</p></div></div>
@@ -5080,7 +5005,7 @@ const ALL_ITEMS_DATA = [
                     <div class="card-header"><h3><i class="fa-solid fa-box-archive"></i> Despensa</h3></div>
                     <div class="card-content">
                         <div class="module-toolbar module-toolbar--ultra">
-                            <button class="btn btn-secondary btn-create-list add-item-despensa-btn luxury-create-btn"><i class="fa-solid fa-plus"></i><span>Novo Item</span></button>
+                            <button class="btn btn-secondary btn-create-list add-item-despensa-btn luxury-create-btn"><i class="fa-solid fa-plus"></i><span>Novo item</span></button>
                             <button class="icon-button luxury-sort-btn pantry-cycle-sort-btn" title="Organizar despensa: ${sortMeta.label}" aria-label="Organizar despensa: ${sortMeta.label}">
                                 <i class="fa-solid fa-arrow-up-short-wide"></i>
                             </button>
@@ -5091,7 +5016,7 @@ const ALL_ITEMS_DATA = [
                 <div class="md-detail-column dashboard-card" id="despensa-detail-desktop">
                     <div class="empty-state-placeholder">
                         <i class="fa-solid fa-box-open" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.45;"></i>
-                        <p>Selecione um item da despensa para abrir um visual limpo e detalhado.</p>
+                        <p>Escolha um produto para conferir a quantidade e a validade.</p>
                     </div>
                 </div>
             </div>`;
@@ -5111,7 +5036,7 @@ const ALL_ITEMS_DATA = [
                     <div class="card-header"><h3><i class="fa-solid fa-utensils"></i> Receitas</h3></div>
                     <div class="card-content">
                         <div class="module-toolbar module-toolbar--ultra">
-                            <button class="btn btn-secondary add-recipe-btn luxury-create-btn"><i class="fa-solid fa-plus"></i><span>Nova Receita</span></button>
+                            <button class="btn btn-secondary add-recipe-btn luxury-create-btn"><i class="fa-solid fa-plus"></i><span>Nova receita</span></button>
                             <button class="icon-button luxury-sort-btn recipe-cycle-sort-btn" title="Organizar receitas: ${sortMeta.label}" aria-label="Organizar receitas: ${sortMeta.label}">
                                 <i class="fa-solid fa-arrow-up-short-wide"></i>
                             </button>
@@ -5159,7 +5084,7 @@ const ALL_ITEMS_DATA = [
         }
         if (body) {
             body.dataset.listId = listId;
-            body.innerHTML = (lista.items || []).map(item => this.createListaItemHTML(item)).join('') || '<p class="empty-list-message">Lista vazia.</p>';
+            body.innerHTML = (lista.items || []).map(item => this.createListaItemHTML(item)).join('') || '<p class="empty-list-message">Sua lista ainda está vazia.</p><button type="button" class="cafe-action" data-add-first>Adicionar item</button>';
             this.initSortableItems('list-view-modal-body');
         }
         if (footer) {
@@ -5652,7 +5577,7 @@ const ALL_ITEMS_DATA = [
         if (this.activeModule === 'despensa') this.renderDespensa();
         this.closeModal('pantry-view-modal');
         const desktop = document.getElementById('despensa-detail-desktop');
-        if (desktop) desktop.innerHTML = `<div class="empty-state-placeholder"><i class="fa-solid fa-box-open" style="font-size:2rem; margin-bottom:1rem; opacity:.45;"></i><p>Selecione um item da despensa para abrir um visual limpo e detalhado.</p></div>`;
+        if (desktop) desktop.innerHTML = `<div class="empty-state-placeholder"><i class="fa-solid fa-box-open" style="font-size:2rem; margin-bottom:1rem; opacity:.45;"></i><p>Escolha um produto para conferir a quantidade e a validade.</p></div>`;
         this.showNotification('Item excluído da despensa.', 'info');
     };
 
@@ -5796,14 +5721,14 @@ const ALL_ITEMS_DATA = [
         if (!recipe || !bodyEl || !footerEl) return;
         const ingredients = recipe.ingredients || [];
         const prepText = (recipe.content || '').replace(/<h4>Ingredientes<\/h4>/gi, '').replace(/<ul>[\s\S]*?<\/ul>/i, '').replace(/<h4>Preparo<\/h4>/gi, '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').trim();
-        const desc = this.escapeHtml(recipe.desc || 'Receita salva com visual premium.');
+        const desc = this.escapeHtml(recipe.desc || 'Receita salva.');
         const ingredientChips = ingredients.length ? ingredients.map(ing => `<li class="recipe-chip"><span>${this.escapeHtml(ing.qty || '1')} ${this.escapeHtml(ing.unit || 'un')}</span><strong>${this.escapeHtml(ing.name || '')}</strong></li>`).join('') : '<li class="recipe-chip recipe-chip--empty"><strong>Sem ingredientes cadastrados</strong></li>';
         const chefPrompt = `Tenho a receita ${recipe.name}. Quero sugestões de melhorias, substituições, forma de servir, tempo de preparo e uma lista de compras organizada.`;
         bodyEl.innerHTML = `
             <div class="recipe-rich-content recipe-luxury-view">
                 <div class="recipe-hero-head">
                     <div class="recipe-title-block">
-                        <span class="recipe-eyebrow">Receita premium</span>
+                        <span class="recipe-eyebrow">Receita</span>
                         <h4>${this.escapeHtml(recipe.name)}</h4>
                         <p class="detail-note">${desc}</p>
                     </div>
@@ -5841,7 +5766,7 @@ const ALL_ITEMS_DATA = [
         if (!titleEl || !bodyEl || !footerEl) return;
         const ingredients = recipe.ingredients || [];
         const prepText = (recipe.content || '').replace(/<h4>Ingredientes<\/h4>/gi, '').replace(/<ul>[\s\S]*?<\/ul>/i, '').replace(/<h4>Preparo<\/h4>/gi, '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').trim();
-        const desc = this.escapeHtml(recipe.desc || 'Receita salva com visual premium.');
+        const desc = this.escapeHtml(recipe.desc || 'Receita salva.');
         const ingredientChips = ingredients.length ? ingredients.map(ing => `<li class="recipe-chip"><span>${this.escapeHtml(ing.qty || '1')} ${this.escapeHtml(ing.unit || 'un')}</span><strong>${this.escapeHtml(ing.name || '')}</strong></li>`).join('') : '<li class="recipe-chip recipe-chip--empty"><strong>Sem ingredientes cadastrados</strong></li>';
         const chefPrompt = `Tenho a receita ${recipe.name}. Quero uma versão ainda melhor, com substituições, apresentação e dicas de armazenamento.`;
         titleEl.textContent = recipe.name;
@@ -5849,7 +5774,7 @@ const ALL_ITEMS_DATA = [
             <div class="recipe-rich-content recipe-luxury-view">
                 <div class="recipe-hero-head">
                     <div class="recipe-title-block">
-                        <span class="recipe-eyebrow">Receita premium</span>
+                        <span class="recipe-eyebrow">Receita</span>
                         <h4>${this.escapeHtml(recipe.name)}</h4>
                         <p class="detail-note">${desc}</p>
                     </div>
@@ -9868,7 +9793,7 @@ labels: {
           <div class="md-list-column dashboard-card">
             <div class="card-header"><h3><i class="fa-solid fa-sliders"></i> Configurações</h3></div>
             <div class="card-content">
-              <p class="detail-note">Tudo separado em blocos claros para facilitar leitura, edição e manutenção.</p>
+              <p class="detail-note">Gerencie seu perfil e suas preferências.</p>
               <div class="module-nav-list">${nav}</div>
             </div>
           </div>
@@ -10096,7 +10021,7 @@ labels: {
         .replace(/<br\s*\/?>/gi, '\n')
         .replace(/<[^>]+>/g, '')
         .trim();
-      const desc = this.escapeHtml(recipe.desc || 'Receita salva com visual premium.');
+      const desc = this.escapeHtml(recipe.desc || 'Receita salva.');
       const ingredientChips = ingredients.length
         ? ingredients.map(ing => `<li class="recipe-chip"><span>${this.escapeHtml(ing.qty || '1')} ${this.escapeHtml(ing.unit || 'un')}</span><strong>${this.escapeHtml(ing.name || '')}</strong></li>`).join('')
         : '<li class="recipe-chip recipe-chip--empty"><strong>Sem ingredientes cadastrados</strong></li>';
@@ -10106,7 +10031,7 @@ labels: {
         <div class="recipe-rich-content recipe-luxury-view">
           <div class="recipe-hero-head">
             <div class="recipe-title-block">
-              <span class="recipe-eyebrow">Receita premium</span>
+              <span class="recipe-eyebrow">Receita</span>
               <h4>${this.escapeHtml(recipe.name)}</h4>
               <p class="detail-note">${desc}</p>
             </div>
@@ -11150,7 +11075,7 @@ labels: {
           <div class="card-header"><h3><i class="fa-solid fa-utensils"></i> Receitas</h3></div>
           <div class="card-content">
             <div class="module-toolbar module-toolbar--ultra">
-              <button class="btn btn-secondary add-recipe-btn luxury-create-btn"><i class="fa-solid fa-plus"></i><span>Nova Receita</span></button>
+              <button class="btn btn-secondary add-recipe-btn luxury-create-btn"><i class="fa-solid fa-plus"></i><span>Nova receita</span></button>
               <button class="icon-button luxury-sort-btn recipe-cycle-sort-btn" title="Organizar receitas: ${sortMeta.label}" aria-label="Organizar receitas: ${sortMeta.label}">
                 <i class="fa-solid fa-arrow-up-short-wide"></i>
               </button>
@@ -11315,17 +11240,17 @@ app.apiFetchJson = async function(url, options = {}) {
 };
 
   app.getStoredAuthToken = function() {
-    return localStorage.getItem(AUTH_TOKEN_KEY) || '';
+    return sessionStorage.getItem(AUTH_TOKEN_KEY) || '';
   };
 
   app.setStoredAuthSession = function(token, user) {
-    if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
-    if (user) localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+    if (token) sessionStorage.setItem(AUTH_TOKEN_KEY, token);
+    if (user) sessionStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
   };
 
   app.clearStoredAuthSession = function() {
-    localStorage.removeItem(AUTH_TOKEN_KEY);
-    localStorage.removeItem(AUTH_USER_KEY);
+    sessionStorage.removeItem(AUTH_TOKEN_KEY);
+    sessionStorage.removeItem(AUTH_USER_KEY);
   };
 
   app.getCheckoutUrl = function(sessionData = {}) {
@@ -11805,46 +11730,6 @@ console.log('handleSignup chamada');
     }
   };
 
-  const blockIfNotPremium = (event) => {
-    const appRef = window.app;
-    if (!appRef || !appRef.isLoggedIn) return;
-    if (appRef.userPlan === PREMIUM_PLAN) return;
-    const target = event.target;
-    if (!target) return;
-
-    const allowAccountSettings = Boolean(
-      target.closest('#module-configuracoes') ||
-      target.closest('#config-save-profile-btn, #config-open-forgot-password-btn, #config-open-forgot-password-btn-modal, #config-delete-account-btn, #config-delete-account-btn-modal') ||
-      (
-        target.closest('#detail-modal') &&
-        document.querySelector('#detail-modal-body #config-name-modal, #detail-modal-body #config-email-modal')
-      )
-    );
-    if (allowAccountSettings) return;
-
-    if (!target.closest('.app-panel-container-standalone')) return;
-    if (target.closest('#logout-btn, #home-btn-panel, #theme-toggle-btn-panel, #menu-toggle-btn, .sidebar-overlay, .close-modal-btn, [data-action="close-payment-gate"]')) return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation?.();
-    appRef.showPaymentGateModal?.({
-      title: 'Ative seu Premium',
-      message: message || 'Assine por R$ 9,90/mês para continuar usando o painel do Alimente Fácil.',
-      checkoutUrl: appRef.checkoutLinks?.premium || ''
-    });
-  };
-
-  document.addEventListener('click', blockIfNotPremium, true);
-  document.addEventListener('submit', (event) => {
-    const appRef = window.app;
-    if (!appRef || !appRef.isLoggedIn || appRef.userPlan === PREMIUM_PLAN) return;
-    if (!event.target?.closest('.app-panel-container-standalone')) return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation?.();
-    appRef.showPaymentGateModal?.({ checkoutUrl: appRef.checkoutLinks?.premium || '' });
-  }, true);
-
   const token = app.getStoredAuthToken?.();
   if (!token) {
     app.forceLoggedOutLanding?.();
@@ -11870,16 +11755,16 @@ console.log('handleSignup chamada');
 
   const clearLegacyPanelState = () => {
     try {
-      const raw = localStorage.getItem(LEGACY_STATE_KEY);
+      const raw = sessionStorage.getItem(LEGACY_STATE_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') return;
       parsed.isAppMode = false;
       parsed.isLoggedIn = Boolean(app.isLoggedIn);
       parsed.userPlan = app.userPlan || 'free';
-      localStorage.setItem(LEGACY_STATE_KEY, JSON.stringify(parsed));
+      sessionStorage.setItem(LEGACY_STATE_KEY, JSON.stringify(parsed));
     } catch (_error) {
-      localStorage.removeItem(LEGACY_STATE_KEY);
+      sessionStorage.removeItem(LEGACY_STATE_KEY);
     }
   };
 
@@ -11922,8 +11807,8 @@ console.log('handleSignup chamada');
 
   app.forceLoggedOutLanding = function() {
     try {
-      localStorage.removeItem(AUTH_TOKEN_KEY);
-      localStorage.removeItem('alimenteFacilAuthUser');
+      sessionStorage.removeItem(AUTH_TOKEN_KEY);
+      sessionStorage.removeItem('alimenteFacilAuthUser');
     } catch (_error) {}
     this.isLoggedIn = false;
     this.userPlan = 'free';
@@ -12057,45 +11942,6 @@ console.log('handleSignup chamada');
     }
   };
 
-  const strictPanelGate = (event) => {
-    const appRef = window.app;
-    if (!appRef || !appRef.isLoggedIn || appRef.userPlan === PREMIUM_PLAN) return;
-    const target = event.target;
-    if (!target) return;
-
-    const allowAccountSettings = Boolean(
-      target.closest('#module-configuracoes') ||
-      target.closest('#config-save-profile-btn, #config-open-forgot-password-btn, #config-open-forgot-password-btn-modal, #config-delete-account-btn, #config-delete-account-btn-modal') ||
-      (
-        target.closest('#detail-modal') &&
-        document.querySelector('#detail-modal-body #config-name-modal, #detail-modal-body #config-email-modal')
-      )
-    );
-    if (allowAccountSettings) return;
-
-    if (!target.closest('.app-panel-container-standalone, .app-sidebar, .modules-area, .module-container, .nav-item, #menu-toggle-btn')) return;
-    if (target.closest('#logout-btn, #home-btn-panel, #theme-toggle-btn-panel, .sidebar-overlay, .close-modal-btn, [data-action="close-payment-gate"]')) return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation?.();
-    appRef.isAppMode = false;
-    clearLegacyPanelState();
-    appRef.showPremiumRequiredCard?.();
-  };
-
-  document.addEventListener('click', strictPanelGate, true);
-  document.addEventListener('submit', (event) => {
-    const appRef = window.app;
-    if (!appRef || !appRef.isLoggedIn || appRef.userPlan === PREMIUM_PLAN) return;
-    if (!event.target?.closest('.app-panel-container-standalone, .app-sidebar')) return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation?.();
-    appRef.isAppMode = false;
-    clearLegacyPanelState();
-    appRef.showPremiumRequiredCard?.();
-  }, true);
-
   const token = app.getStoredAuthToken?.();
   if (!token) {
     app.forceLoggedOutLanding?.();
@@ -12152,7 +11998,7 @@ console.log('handleSignup chamada');
   app.pushRemoteAppState = async function() {
     if (!this.isLoggedIn || !this._remoteStateReady) return false;
     const payload = this.getPanelStatePayload();
-    localStorage.setItem(this.getAccountStateKey(), JSON.stringify(payload));
+    sessionStorage.setItem(this.getAccountStateKey(), JSON.stringify(payload));
     return true;
   };
 
@@ -12177,7 +12023,7 @@ console.log('handleSignup chamada');
     this._remoteStateReady = false;
     let applied = false;
     try {
-      const local = JSON.parse(localStorage.getItem(this.getAccountStateKey()) || 'null');
+      const local = JSON.parse(sessionStorage.getItem(this.getAccountStateKey()) || 'null');
       if (local) applied = this.applyPanelStatePayload(local);
     } catch (_error) {}
     this._remoteStateReady = true;
@@ -12191,7 +12037,7 @@ console.log('handleSignup chamada');
   app.saveState = function() {
     originalSaveState();
     if (this.isLoggedIn && this.state?.user?.id) {
-      try { localStorage.setItem(this.getAccountStateKey(), JSON.stringify(this.getPanelStatePayload())); } catch (_error) {}
+      try { sessionStorage.setItem(this.getAccountStateKey(), JSON.stringify(this.getPanelStatePayload())); } catch (_error) {}
       this.scheduleRemoteStateSync();
     }
   };
@@ -12209,7 +12055,7 @@ console.log('handleSignup chamada');
     app.handleLogout = function() {
       clearTimeout(this._remoteStateTimer);
       try {
-        localStorage.setItem(this.getAccountStateKey(), JSON.stringify(this.getPanelStatePayload()));
+        sessionStorage.setItem(this.getAccountStateKey(), JSON.stringify(this.getPanelStatePayload()));
       } catch (_error) {}
       // A sincronização online é uma tentativa em segundo plano: nunca bloqueia
       // o logout nem mostra erro, pois a cópia local já foi concluída.
@@ -12930,6 +12776,7 @@ console.log('handleSignup chamada');
       this.suggestions = findMatches(this.app, this.input.value || '');
       this.activeIndex = this.suggestions.length ? 0 : -1;
       this.render();
+      if(!this.input.value.trim()){this.close();return}
       if (forceOpen || document.activeElement === this.input) {
         this.open();
       }
@@ -13601,337 +13448,6 @@ console.log('handleSignup chamada');
   });
 })();
 
-/* ABELHA ASSISTENTE — DESATIVADA para deixar a landing leve */
-(function () {
-  if (window.__afBeeFlyingGuideV5) return;
-  window.__afBeeFlyingGuideV5 = true;
-  return;
-
-  const HERO_STEPS = [
-    { selector: '#heroMonthlySpend', message: 'Digite aqui.', side: 'right' },
-    { selector: '#heroCalcBtn', message: 'Veja aqui.', side: 'left' },
-    { selector: '[data-af-start-trial], .af-start-trial-btn', message: 'Comece aqui.', side: 'left' },
-    { selector: '.hero-secondary-btn[href="#recursos"], a[href="#recursos"]', message: 'Veja o painel.', side: 'right' }
-  ];
-
-  let activeIndex = -1;
-  let activeTarget = null;
-  let lastMove = 0;
-  let intervalId = null;
-  let lastScrollY = -1;
-  let guidePaused = false;
-
-  function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
-
-  function escapeHtml(value) {
-    return String(value).replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[char]));
-  }
-
-  function isUsableElement(el) {
-    if (!el) return false;
-    const style = window.getComputedStyle(el);
-    if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
-    const rect = el.getBoundingClientRect();
-    if (rect.width < 8 || rect.height < 8) return false;
-    const vw = window.innerWidth || document.documentElement.clientWidth;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    return rect.bottom > 18 && rect.top < vh - 18 && rect.right > 0 && rect.left < vw;
-  }
-
-  function firstVisible(selector) {
-    const nodes = document.querySelectorAll(selector);
-    for (const node of nodes) if (isUsableElement(node)) return node;
-    return null;
-  }
-
-  function isHeroGuideActive() {
-    if (document.body.classList.contains('app-mode')) return false;
-
-    const hero = document.getElementById('inicio');
-    if (!hero) return false;
-
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
-    const heroRect = hero.getBoundingClientRect();
-
-    /* Guia só no topo real da landing. Ao rolar para outras seções, a abelha estaciona. */
-    const topLimit = Math.max(280, Math.min(640, vh * 0.72));
-    const stillInHero = heroRect.bottom > vh * 0.42;
-
-    return scrollY <= topLimit && stillInHero;
-  }
-
-  function getHeroSteps() {
-    if (!isHeroGuideActive()) return [];
-    return HERO_STEPS
-      .map((step) => ({ ...step, element: firstVisible(step.selector) }))
-      .filter((step) => step.element);
-  }
-
-  function clearFocus() {
-    if (activeTarget) {
-      activeTarget.classList.remove('af-bee-focus-target');
-      activeTarget = null;
-    }
-  }
-
-  function pulseBubble(bubble) {
-    if (!bubble) return;
-    bubble.style.animation = 'none';
-    void bubble.offsetWidth;
-    bubble.style.animation = 'afBeeBubbleIn .52s ease both';
-  }
-
-  function hardenBeeVisual(toggle) {
-    if (!toggle) return;
-    const importantStyles = {
-      background: 'transparent', backgroundColor: 'transparent', backgroundImage: 'none', border: '0', boxShadow: 'none',
-      backdropFilter: 'none', webkitBackdropFilter: 'none', borderRadius: '0', padding: '0', overflow: 'visible'
-    };
-    Object.entries(importantStyles).forEach(([prop, value]) => {
-      const cssProp = prop.replace(/([A-Z])/g, '-$1').toLowerCase().replace(/^webkit-/, '-webkit-');
-      toggle.style.setProperty(cssProp, value, 'important');
-    });
-  }
-
-  function getBeeBubble(toggle) {
-    let bubble = document.getElementById('af-bee-speech-floating') || toggle?.querySelector('.af-bee-speech') || document.querySelector('.af-bee-speech');
-    if (!bubble) return null;
-    if (bubble.parentElement !== document.body) {
-      bubble.id = 'af-bee-speech-floating';
-      document.body.appendChild(bubble);
-    }
-    return bubble;
-  }
-
-  function setBubbleVisible(bubble, visible) {
-    if (!bubble) return;
-    bubble.classList.toggle('af-bee-silent', !visible);
-    bubble.setAttribute('aria-hidden', visible ? 'false' : 'true');
-  }
-
-  function renderBubble(bubble, step) {
-    if (!bubble || !step) return;
-    setBubbleVisible(bubble, true);
-    const html = '<span>' + escapeHtml(step.message) + '</span>';
-    if (bubble.innerHTML !== html) {
-      bubble.innerHTML = html;
-      pulseBubble(bubble);
-    }
-  }
-
-  function renderPlainBubble(bubble, message) {
-    if (!bubble) return;
-    setBubbleVisible(bubble, true);
-    const html = '<span>' + escapeHtml(message) + '</span>';
-    if (bubble.innerHTML !== html) {
-      bubble.innerHTML = html;
-      pulseBubble(bubble);
-    }
-  }
-
-  function positionBubble(toggle, bubble, beeX, beeY, side) {
-    if (!bubble || bubble.classList.contains('af-bee-silent')) return;
-    const vw = window.innerWidth || document.documentElement.clientWidth;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    const isMobile = vw <= 768;
-    const pad = isMobile ? 8 : 14;
-    const beeSize = isMobile ? 78 : 104;
-    const maxWidth = Math.max(92, Math.min(isMobile ? 142 : 174, vw - (pad * 2)));
-
-    bubble.style.setProperty('--af-bee-bubble-max', maxWidth + 'px');
-
-    const bubbleRect = bubble.getBoundingClientRect();
-    const bubbleWidth = Math.min(bubbleRect.width || maxWidth, maxWidth);
-    const bubbleHeight = bubbleRect.height || (isMobile ? 34 : 40);
-    const spaceLeft = beeX - beeSize / 2 - pad;
-    const spaceRight = vw - (beeX + beeSize / 2) - pad;
-    let chosenSide = side || 'auto';
-
-    if (chosenSide === 'auto') chosenSide = spaceLeft > spaceRight ? 'left' : 'right';
-    if (chosenSide === 'left' && spaceLeft < Math.min(92, bubbleWidth * .65)) chosenSide = 'right';
-    if (chosenSide === 'right' && spaceRight < Math.min(92, bubbleWidth * .65)) chosenSide = 'left';
-    if (spaceLeft < 72 && spaceRight < 72) chosenSide = 'center';
-
-    let left;
-    if (chosenSide === 'left') left = beeX - beeSize / 2 - bubbleWidth + 6;
-    else if (chosenSide === 'right') left = beeX + beeSize / 2 - 6;
-    else left = beeX - bubbleWidth / 2;
-
-    let top = beeY - beeSize / 2 - bubbleHeight + 6;
-    if (top < pad) top = beeY + beeSize / 2 - 4;
-
-    left = clamp(left, pad, vw - bubbleWidth - pad);
-    top = clamp(top, pad, vh - bubbleHeight - pad);
-
-    toggle.dataset.beeSide = chosenSide;
-    bubble.style.setProperty('--af-bee-bubble-left', Math.round(left) + 'px');
-    bubble.style.setProperty('--af-bee-bubble-top', Math.round(top) + 'px');
-  }
-
-  function ensureStopControl() {
-    let control = document.getElementById('af-bee-stop-control');
-    if (control) return control;
-
-    control = document.createElement('button');
-    control.id = 'af-bee-stop-control';
-    control.className = 'af-bee-stop-control';
-    control.type = 'button';
-    control.setAttribute('aria-label', 'Parar guia da abelha');
-    control.title = 'Parar guia';
-    control.innerHTML = '<span aria-hidden="true">×</span>';
-    document.body.appendChild(control);
-
-    control.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      guidePaused = true;
-      const toggle = document.getElementById('af-chatbot-toggle');
-      const bubble = getBeeBubble(toggle);
-      parkBee(toggle, bubble, true);
-      control.classList.remove('is-visible');
-    });
-
-    return control;
-  }
-
-  function positionStopControl(beeX, beeY, visible) {
-    const control = ensureStopControl();
-    if (!control) return;
-    const vw = window.innerWidth || document.documentElement.clientWidth;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    const isMobile = vw <= 768;
-    const offsetX = isMobile ? 30 : 40;
-    const offsetY = isMobile ? 34 : 44;
-    const left = clamp(beeX + offsetX, 10, vw - 34);
-    const top = clamp(beeY - offsetY, 10, vh - 34);
-    control.style.setProperty('--af-bee-stop-left', Math.round(left) + 'px');
-    control.style.setProperty('--af-bee-stop-top', Math.round(top) + 'px');
-    control.classList.toggle('is-visible', !!visible && !guidePaused && isHeroGuideActive());
-  }
-
-  function moveBeeTo(toggle, bubble, step) {
-    const rect = step.element.getBoundingClientRect();
-    const vw = window.innerWidth || document.documentElement.clientWidth;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    const isMobile = vw <= 768;
-    const beeGap = isMobile ? 40 : 64;
-    const safeX = isMobile ? 44 : 64;
-    const safeY = isMobile ? 62 : 76;
-
-    let side = step.side || 'auto';
-    if (side === 'auto') side = rect.left > vw * 0.52 ? 'left' : 'right';
-
-    let x;
-    if (side === 'left') {
-      x = rect.left - beeGap;
-      if (x < safeX) { side = 'right'; x = rect.right + beeGap; }
-    } else if (side === 'right') {
-      x = rect.right + beeGap;
-      if (x > vw - safeX) { side = 'left'; x = rect.left - beeGap; }
-    } else {
-      side = 'center';
-      x = rect.left + rect.width / 2;
-    }
-
-    const y = rect.top + rect.height / 2;
-    const finalX = clamp(x, safeX, vw - safeX);
-    const finalY = clamp(y, safeY, vh - safeY);
-
-    hardenBeeVisual(toggle);
-    renderBubble(bubble, step);
-    toggle.style.setProperty('--af-bee-left', finalX + 'px');
-    toggle.style.setProperty('--af-bee-top', finalY + 'px');
-    positionBubble(toggle, bubble, finalX, finalY, side);
-    positionStopControl(finalX, finalY, true);
-
-    clearFocus();
-    activeTarget = step.element;
-    activeTarget.classList.add('af-bee-focus-target');
-    window.setTimeout(() => {
-      if (activeTarget === step.element) step.element.classList.remove('af-bee-focus-target');
-    }, 4200);
-  }
-
-  function parkBee(toggle, bubble, silent = true) {
-    if (!toggle) return;
-    const vw = window.innerWidth || document.documentElement.clientWidth;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    const isMobile = vw <= 768;
-    const x = isMobile ? vw - 50 : vw - 76;
-    const y = isMobile ? vh - 138 : vh - 96;
-    hardenBeeVisual(toggle);
-    toggle.style.setProperty('--af-bee-left', x + 'px');
-    toggle.style.setProperty('--af-bee-top', y + 'px');
-    toggle.dataset.beeSide = 'left';
-    if (silent) setBubbleVisible(bubble, false);
-    else {
-      renderPlainBubble(bubble, 'Posso ajudar.');
-      positionBubble(toggle, bubble, x, y, 'left');
-    }
-    positionStopControl(x, y, false);
-    clearFocus();
-  }
-
-  function updateBeePosition(force = false) {
-    const toggle = document.getElementById('af-chatbot-toggle');
-    const bubble = getBeeBubble(toggle);
-    if (!toggle || !bubble) return;
-    if (toggle.classList.contains('af-hidden')) return;
-    hardenBeeVisual(toggle);
-
-    if (guidePaused || !isHeroGuideActive()) {
-      activeIndex = -1;
-      parkBee(toggle, bubble, true);
-      return;
-    }
-
-    const now = Date.now();
-    const scrollY = Math.round(window.scrollY || document.documentElement.scrollTop || 0);
-    const scrolledFar = lastScrollY >= 0 && Math.abs(scrollY - lastScrollY) > 90;
-    lastScrollY = scrollY;
-
-    if (!force && now - lastMove < (scrolledFar ? 1200 : 3200)) return;
-    lastMove = now;
-
-    const steps = getHeroSteps();
-    if (!steps.length) {
-      activeIndex = -1;
-      parkBee(toggle, bubble, true);
-      return;
-    }
-
-    if (scrolledFar) activeIndex = -1;
-    activeIndex = (activeIndex + 1) % steps.length;
-    moveBeeTo(toggle, bubble, steps[activeIndex]);
-  }
-
-  function startBeeGuide() {
-    const toggle = document.getElementById('af-chatbot-toggle');
-    if (!toggle) return;
-    toggle.classList.add('af-bee-toggle');
-    toggle.dataset.beeSide = 'left';
-    hardenBeeVisual(toggle);
-    ensureStopControl();
-    updateBeePosition(true);
-    if (intervalId) window.clearInterval(intervalId);
-    intervalId = window.setInterval(() => updateBeePosition(true), 15500);
-    window.addEventListener('scroll', () => updateBeePosition(false), { passive: true });
-    window.addEventListener('resize', () => updateBeePosition(true));
-    toggle.addEventListener('click', () => {
-      clearFocus();
-      const bubble = getBeeBubble(toggle);
-      renderPlainBubble(bubble, 'Abrindo...');
-      const rect = toggle.getBoundingClientRect();
-      positionBubble(toggle, bubble, rect.left + rect.width / 2, rect.top + rect.height / 2, 'left');
-      positionStopControl(rect.left + rect.width / 2, rect.top + rect.height / 2, false);
-    });
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startBeeGuide);
-  else startBeeGuide();
-})();
-
 
 /* =========================================================
    AF V20 — Carrossel mobile premium para a seção de dores
@@ -14211,89 +13727,6 @@ console.log('handleSignup chamada');
 })();
 
 
-/* =========================================================
-   AF V41 — Sol/Lua landing estável
-   - O modo lua NÃO fica salvo para a próxima visita.
-   - Ao recarregar/voltar ao site, a landing abre clara/normal.
-   - Usa captura no window para impedir handlers antigos duplicados.
-========================================================= */
-(function afLandingThemeStableV41(){
-  if (window.__afLandingThemeStableV41) return;
-  window.__afLandingThemeStableV41 = true;
-
-  const SVG_SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18.2a6.2 6.2 0 1 0 0-12.4 6.2 6.2 0 0 0 0 12.4Zm0-14.7a1 1 0 0 0 1-1V1.4a1 1 0 1 0-2 0v1.1a1 1 0 0 0 1 1Zm0 17a1 1 0 0 0-1 1v1.1a1 1 0 1 0 2 0v-1.1a1 1 0 0 0-1-1ZM3.5 12a1 1 0 0 0-1-1H1.4a1 1 0 1 0 0 2h1.1a1 1 0 0 0 1-1Zm19.1-1h-1.1a1 1 0 1 0 0 2h1.1a1 1 0 1 0 0-2ZM5.6 7a1 1 0 0 0 1.4-1.4l-.8-.8a1 1 0 1 0-1.4 1.4l.8.8Zm12.8 10a1 1 0 0 0-1.4 1.4l.8.8a1 1 0 0 0 1.4-1.4l-.8-.8Zm.8-10.8a1 1 0 1 0-1.4-1.4l-.8.8A1 1 0 1 0 18.4 7l.8-.8ZM7 18.4A1 1 0 1 0 5.6 17l-.8.8a1 1 0 0 0 1.4 1.4l.8-.8Z"/></svg>';
-  const SVG_MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.2 14.5A8.1 8.1 0 0 1 9.5 2.8a1 1 0 0 0-1.08-1.63A10.1 10.1 0 1 0 22.83 15.58a1 1 0 0 0-1.63-1.08Z"/></svg>';
-
-  function isLandingContext(){
-    return !!document.getElementById('landing-theme-toggle') && !document.body.classList.contains('app-mode');
-  }
-
-  function setButton(btn, dark){
-    if (!btn) return;
-    btn.classList.toggle('is-lua', dark);
-    btn.classList.toggle('af-is-dark', dark);
-    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-    btn.setAttribute('aria-label', dark ? 'Ativar modo claro' : 'Ativar modo escuro');
-    btn.setAttribute('title', dark ? 'Modo claro' : 'Modo escuro');
-    btn.innerHTML = dark ? SVG_MOON : SVG_SUN;
-  }
-
-  function applyLandingMode(mode){
-    if (!isLandingContext()) return;
-    const dark = mode === 'lua';
-
-    document.body.classList.toggle('landing-lua-mode', dark);
-    document.body.classList.toggle('af-landing-dark', dark);
-    document.body.classList.remove('lua-mode');
-
-    // Importante: a landing sempre deve voltar clara na próxima visita.
-    try { localStorage.setItem('themePreference', 'sol'); } catch (_) {}
-
-    const btn = document.getElementById('landing-theme-toggle');
-    setButton(btn, dark);
-  }
-
-  function forceLandingDefault(){
-    applyLandingMode('sol');
-  }
-
-  function isDarkNow(){
-    return document.body.classList.contains('landing-lua-mode') || document.body.classList.contains('af-landing-dark');
-  }
-
-  function handleToggle(event){
-    const btn = event.target && event.target.closest && event.target.closest('#landing-theme-toggle');
-    if (!btn || !isLandingContext()) return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-    applyLandingMode(isDarkNow() ? 'sol' : 'lua');
-    return false;
-  }
-
-  window.addEventListener('pointerdown', function(event){
-    const btn = event.target && event.target.closest && event.target.closest('#landing-theme-toggle');
-    if (!btn || !isLandingContext()) return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-  }, true);
-
-  window.addEventListener('click', handleToggle, true);
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', forceLandingDefault, { once: true });
-  } else {
-    forceLandingDefault();
-  }
-
-  window.addEventListener('pageshow', forceLandingDefault);
-  window.addEventListener('load', function(){
-    forceLandingDefault();
-    window.setTimeout(forceLandingDefault, 120);
-    window.setTimeout(forceLandingDefault, 520);
-  }, { once: true });
-})();
 
 
 /* =========================================================

@@ -8,7 +8,7 @@
   const charts={};
   const app=()=>window.app;
   const notify=(message,type='info')=>app()?.showNotification?.(message,type);
-  const token=()=>app()?.getStoredAuthToken?.()||localStorage.getItem('alimenteFacilAuthToken')||'';
+  const token=()=>app()?.getStoredAuthToken?.()||sessionStorage.getItem('alimenteFacilAuthToken')||'';
 
   function moduleNode(key){return $(`#module-${key}`)||$('.module-section.active')||$('.app-main-content');}
   function fileName(key){return `alimente-facil-${key}-${new Date().toISOString().slice(0,10)}.png`;}
@@ -66,10 +66,23 @@
   }
   function listCount(state){const lists=state.listas||{};return Array.isArray(lists)?lists.length:Object.keys(lists).length;}
   function destroyCharts(){Object.keys(charts).forEach((key)=>{charts[key]?.destroy?.();delete charts[key];});}
-  function chartPalette(count){const colors=['#69d99d','#4aa878','#b6f3cf','#2f7653','#8bbfa2','#d8b86a','#5d8bfa','#e47777'];return Array.from({length:count},(_,index)=>colors[index%colors.length]);}
+  function chartPalette(count){const colors=['#ffb267','#e9855b','#f7ddbb','#c695ee','#b7c9f7','#d8b86a','#5d8bfa','#e47777'];return Array.from({length:count},(_,index)=>colors[index%colors.length]);}
   function entries(object,limit=10){return Object.entries(object).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,limit);}
   function createChart(id,type,labels,data,label){
-    const canvas=$(`#${id}`);if(!canvas||!window.Chart)return;
+    const canvas=$('#'+id);if(!canvas)return;
+    const box=canvas.parentElement;
+    box.querySelector('.af-data')?.remove();
+    canvas.hidden=!data.length||!window.Chart;box.closest('.af26-chart-main')?.classList.toggle('no-series',canvas.hidden);
+    if(canvas.hidden){
+      const info=document.createElement('div');info.className='af-data';
+      if(!data.length)info.textContent='Ainda não há dados para este gráfico. Registre compras ou atualize sua despensa.';
+      else data.forEach((n,i)=>{
+        const row=document.createElement('p');
+        row.textContent=labels[i]+' · '+n.toLocaleString('pt-BR',label.startsWith('Valor')?{style:'currency',currency:'BRL'}:{});
+        info.appendChild(row);
+      });
+      box.appendChild(info);return;
+    }
     charts[id]?.destroy?.();charts[id]=new Chart(canvas,{type,data:{labels,datasets:[{label,data,backgroundColor:type==='line'?'rgba(96,165,250,.15)':chartPalette(data.length),borderColor:type==='line'?'#60a5fa':chartPalette(data.length),borderWidth:2,fill:type==='line',tension:.35,borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{color:'#a9b0ac',boxWidth:9,boxHeight:9,usePointStyle:true,padding:16,font:{size:10}}},tooltip:{backgroundColor:'#1d211f',titleColor:'#fff',bodyColor:'#d7ddda',padding:11}},scales:type==='doughnut'?{}:{x:{ticks:{color:'#8d9691'},grid:{display:false}},y:{beginAtZero:true,ticks:{color:'#8d9691'},grid:{color:'rgba(255,255,255,.055)'}}}}});
   }
   function updateMainChart(view){
@@ -95,7 +108,8 @@
   function injectAccountActions(){
     if(!app()?.isLoggedIn)return;
     const targets=$$('.plan-card, #module-configuracoes .dashboard-card, .config-profile-card, #plans-modal .modal-content');
-    targets.forEach((target,index)=>{if(target.querySelector('.af26-account-strip'))return;const strip=document.createElement('div');strip.className='af26-account-strip';strip.innerHTML=`<span><strong>Assinatura</strong><small>Gerencie seu plano com segurança.</small></span><button class="af26-cancel-subscription" type="button">Cancelar assinatura</button>`;if(index>0&&target.closest('#plans-modal'))return;target.appendChild(strip);});
+    const session=app()?.getBackendSessionPayload?.();
+    if(session?.subscription?.status==='active' && !session?.access?.unlimited)targets.forEach((target,index)=>{if(target.querySelector('.af26-account-strip'))return;const strip=document.createElement('div');strip.className='af26-account-strip';strip.innerHTML=`<span><strong>Assinatura</strong><small>Gerencie seu plano com segurança.</small></span><button class="af26-cancel-subscription" type="button">Cancelar assinatura</button>`;if(index>0&&target.closest('#plans-modal'))return;target.appendChild(strip);});
     const config=$('#module-configuracoes');if(config?.children.length&&!config.querySelector('[data-af-share="configuracoes"]')){const button=document.createElement('button');button.className='af26-config-share';button.type='button';button.dataset.afShare='configuracoes';button.title='Compartilhar configurações';button.innerHTML='<i class="fa-brands fa-whatsapp"></i><span>Compartilhar</span>';config.prepend(button);}
   }
   function annotatePantry(){
@@ -108,7 +122,7 @@
     button.title='Limpar planejador';
     button.setAttribute('aria-label','Limpar planejador');
     const icon=document.createElement('i');icon.className='fa-regular fa-trash-can';
-    button.replaceChildren(icon);
+    button.textContent='';button.appendChild(icon);
   }
   function patch(){
     const current=app();if(!current||current.__modernUiPatched)return false;current.__modernUiPatched=true;

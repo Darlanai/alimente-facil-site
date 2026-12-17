@@ -306,17 +306,18 @@ function publicSubscription(subscription) {
   const remainingMs = trialEnd ? Math.max(0, trialEnd.getTime() - currentDate.getTime()) : 0;
   const trialDaysRemaining = trialEnd ? Math.ceil(remainingMs / (24 * 60 * 60 * 1000)) : 0;
   const status = String(subscription.status || 'basic').toLowerCase();
-  const trialActive = status === 'trialing' && Boolean(trialEnd) && currentDate < trialEnd;
-  const trialExpired = status === 'trial_expired' || (status === 'trialing' && Boolean(trialEnd) && currentDate >= trialEnd);
+  const access = getAccessDecision(subscription);
+  const trialActive = access.reason === 'trialing';
+  const trialExpired = access.reason === 'trial_expired';
   return {
     id:String(subscription._id), userId:String(subscription.userId), plan:subscription.plan, status:subscription.status,
     trialStart:subscription.trialStart || null, trialEnd:subscription.trialEnd || null, paymentAvailableAt:subscription.trialEnd || null,
     trialDaysRemaining, trialActive, trialExpired,
-    paymentRequired:trialExpired || ['standby','canceled'].includes(status),
+    paymentRequired:false, receiptUnlimited:access.unlimited,
     lastPaymentAt:subscription.lastPaymentAt || null, blockedAt:subscription.blockedAt || null, checkoutUrl:PREMIUM_CHECKOUT_URL,
     receiptQuota: {
       used: Number(subscription.receiptQuotaUsed || 0),
-      limit: status === 'trialing' ? 1 : 10,
+      limit: access.unlimited ? null : trialActive ? 1 : access.canReadReceipts ? 10 : 0,
       startedAt: subscription.receiptQuotaStartedAt || subscription.trialStart || subscription.lastPaymentAt || null
     }
   };
@@ -402,42 +403,30 @@ async function refreshSubscriptionState(userId) {
 }
 
 function getAccessDecision(subscription) {
-  if (!subscription) {
-    return {
-      allowed: false,
-      canPerformActions: false,
-      tier: 'guest',
-      reason: 'missing_subscription',
-      message: 'Assinatura não encontrada. Faça login novamente ou entre em contato.'
-    };
-  }
-
-  const plan = String(subscription.plan || 'basic').toLowerCase();
-  const status = String(subscription.status || 'basic').toLowerCase();
-
-  const currentDate = now();
-  const trialEnd = subscription.trialEnd ? new Date(subscription.trialEnd) : null;
-  const trialActive = plan === 'premium' && status === 'trialing' && Boolean(trialEnd) && currentDate < trialEnd;
-  if ((plan === 'premium' && status === 'active') || trialActive) {
-    return { allowed:true, canPerformActions:true, tier:'premium', reason:trialActive?'trialing':'active',
-      message:trialActive ? 'Painel completo liberado durante 7 dias completos. O pagamento só será solicitado a partir do 8º dia.' : 'Premium liberado.' };
-  }
-
-  const trialExpired = status === 'trial_expired';
+  const current = now().getTime();
+  const unlimited = subscription?.receiptUnlimited === true;
+  const plan = subscription?.plan;
+  const status = subscription?.status;
+  const start = new Date(subscription?.trialStart || subscription?.createdAt).getTime();
+  const end = Math.min(start + TRIAL_DURATION_MS, new Date(subscription?.trialEnd).getTime());
+  const trial = plan === 'premium' && status === 'trialing' && start <= current && current < end;
+  const active = plan === 'premium' && status === 'active';
+  const canReadReceipts = unlimited || active || trial;
   return {
-    allowed: false,
-    canPerformActions: false,
-    tier: 'basic',
-    reason: trialExpired ? 'trial_expired' : (status || 'basic'),
-    message: trialExpired
-      ? 'Seus 7 dias completos terminaram. A partir de agora, no 8º dia, assine por R$ 9,90/mês para continuar usando o painel.'
-      : 'Assine o Premium por R$ 9,90/mês para liberar o painel completo.'
+    allowed:true, canPerformActions:true, canReadReceipts, unlimited,
+    tier:unlimited ? 'owner' : active || trial ? 'premium' : 'basic',
+    reason:unlimited ? 'unlimited' : active ? 'active' : trial ? 'trialing' :
+      ['trial_expired','trialing'].includes(status) ? 'trial_expired' : 'basic',
+    message:unlimited ? 'Leituras ilimitadas.' : active ? 'Premium ativo.' :
+      trial ? 'Uma consulta nos primeiros 7 dias.' :
+      'O painel continua gratuito. Assine o Premium para consultar novas notas.'
   };
 }
 
 async function buildSessionPayload(user) {
   const subscription = await refreshSubscriptionState(user._id);
   const access = getAccessDecision(subscription);
+  access.xmlQuota = true;
   return {
     user: sanitizeUser(user),
     subscription: publicSubscription(subscription),
@@ -527,6 +516,12 @@ function nfceUrlFromAccessKey(rawKey) {
   if (key.length !== 44) {
     const error = new Error('Digite os 44 numeros da chave de acesso da NFC-e.'); error.statusCode = 400; throw error;
   }
+  let checksum = 0;
+  for (let i=42; i>=0; i--) checksum += Number(key[i]) * (2+(42-i)%8);
+  const rest = checksum % 11;
+  if (key.slice(20,22) !== '65' || Number(key[43]) !== (rest < 2 ? 0 : 11-rest)) {
+    throw Object.assign(new Error('Confira o modelo e o dígito verificador da NFC-e.'), {statusCode:400});
+  }
   const state = NFCE_CUF_STATES[Number(key.slice(0, 2))];
   if (!state || !NFCE_KEY_URLS[state]) {
     const error = new Error('A UF desta chave ainda nao possui rota publica compativel.'); error.statusCode = 422; throw error;
@@ -544,6 +539,7 @@ function decodeNfceText(value) {
 }
 
 function nfceNumber(value) {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
   const normalized = String(value || '').replace(/[^0-9,.-]/g, '').replace(/\.(?=\d{3}(?:\D|$))/g, '').replace(',', '.');
   const number = Number.parseFloat(normalized);
   return Number.isFinite(number) ? number : 0;
@@ -697,11 +693,19 @@ function pickInfoValue(source, names, fallback = '') {
 function normalizeInfoSimplesReceipt(payload, accessKey) {
   const root = Array.isArray(payload?.data) ? payload.data[0] : (payload?.data || payload || {});
   const details = root?.nfce || root?.nota || root?.documento || root;
+  if (/^(true|sim|s|1)$/i.test(String(details?.cancelada).trim())) {
+    throw Object.assign(new Error('Esta nota foi cancelada e não pode ser importada.'), { statusCode:422, code:'NFCE_CANCELLED' });
+  }
+  const returnedKey = String(details?.informacoes_nota?.chave_acesso || '').replace(/\D/g, '');
+  if (returnedKey && returnedKey !== accessKey) {
+    throw Object.assign(new Error('A nota retornada não corresponde à chave consultada.'), { statusCode:422, code:'NFCE_KEY_MISMATCH' });
+  }
   const rawProducts = pickInfoValue(details, ['produtos','itens','items','products'], []);
   const productList = Array.isArray(rawProducts) ? rawProducts : [];
   const products = productList.map((item, index) => {
     const printed = String(pickInfoValue(item, ['descricao','descricao_produto','nome','produto','xprod','xProd'], '')).replace(/\s+/g, ' ').trim();
-    const quantity = Math.max(.001, nfceNumber(pickInfoValue(item, ['normalizado_quantidade','quantidade','qtd','qCom','quantity'], 1)) || 1);
+    const rawQuantity = pickInfoValue(item, ['normalizado_quantidade','quantidade','qtd','qCom','quantity'], 1);
+    const quantity = Math.max(.001, (Number.isFinite(Number(rawQuantity)) ? Number(rawQuantity) : nfceNumber(rawQuantity)) || 1);
     const unit = String(pickInfoValue(item, ['unidade','un','uCom','unit'], 'un')).trim().toLowerCase();
     const total = Math.max(0, nfceNumber(pickInfoValue(item, ['normalizado_valor_total_produto','valor_total_produto','valor_total','total','vProd','valor'], 0)));
     const unitPrice = Math.max(0, nfceNumber(pickInfoValue(item, ['normalizado_valor_unitario','valor_unitario','preco_unitario','vUnCom','unitPrice'], 0))) || (total / quantity);
@@ -725,6 +729,7 @@ function normalizeInfoSimplesReceipt(payload, accessKey) {
   const keyMeta = nfceUrlFromAccessKey(accessKey).keyMetadata;
   const noteInfo = details?.informacoes_nota || {};
   const issuer = details?.emitente || {};
+  const payable = pickInfoValue(details, ['normalizado_valor_a_pagar', 'valor_a_pagar'], null);
   return {
     state: keyMeta.state,
     merchant: String(pickInfoValue(issuer, ['nome_razao_social','razao_social','nome'], pickInfoValue(details, ['razao_social','nome_emitente','estabelecimento','merchant'], 'Estabelecimento identificado'))).trim(),
@@ -733,7 +738,8 @@ function normalizeInfoSimplesReceipt(payload, accessKey) {
     documentNumber: String(pickInfoValue(noteInfo, ['numero'], pickInfoValue(details, ['numero','numero_nota','nNF'], keyMeta.documentNumber))),
     series: String(pickInfoValue(noteInfo, ['serie'], pickInfoValue(details, ['serie','series'], keyMeta.series))),
     accessKey,
-    total: Math.max(0, nfceNumber(pickInfoValue(details, ['normalizado_valor_total','normalizado_valor_a_pagar','valor_total','valor_a_pagar','total','total_nota','vNF'], 0))) || products.reduce((sum, item) => sum + item.total, 0),
+    total: payable !== null ? Math.max(0, nfceNumber(payable)) :
+      Math.max(0, nfceNumber(pickInfoValue(details, ['normalizado_valor_total','valor_total','total','total_nota','vNF'], 0))) || products.reduce((sum, item) => sum + item.total, 0),
     itemCount: products.length,
     products,
     source: 'infosimples'
@@ -756,6 +762,7 @@ function receiptQuotaWindow(subscription, currentDate = now()) {
 
 async function reserveReceiptQuota(userId, subscription) {
   const currentDate = now();
+  if (subscription.receiptUnlimited === true) return {ok:true, unlimited:true, used:0, limit:null};
   const window = receiptQuotaWindow(subscription, currentDate);
   if (window.used === 0 && Number(subscription.receiptQuotaUsed || 0) > 0 && !window.trial) {
     await subscriptionsCollection().updateOne({ _id:subscription._id }, { $set:{ receiptQuotaUsed:0, receiptQuotaStartedAt:window.startedAt, updatedAt:currentDate } });
@@ -767,7 +774,7 @@ async function reserveReceiptQuota(userId, subscription) {
     { $set:{ receiptQuotaStartedAt:window.startedAt, updatedAt:currentDate }, $inc:{ receiptQuotaUsed:1 } },
     { returnDocument:'after' }
   );
-  const updated = result?.value || result;
+  const updated = result && 'value' in result ? result.value : result;
   if (!updated) return { ok:false, ...window };
   return { ok:true, limit:window.limit, used:Number(updated.receiptQuotaUsed || window.used + 1), startedAt:window.startedAt, trial:window.trial };
 }
@@ -822,7 +829,11 @@ app.get('/api/health', (_req, res) => {
 app.post('/api/nfce/preview', authMiddleware, async (req, res) => {
   try {
     if (!INFOSIMPLES_TOKEN || INFOSIMPLES_TOKEN === 'COLE_AQUI_O_TOKEN_DA_INFOSIMPLES') return res.status(503).json({ ok:false, code:'INFOSIMPLES_NOT_CONFIGURED', message:'O token da consulta fiscal ainda não foi configurado corretamente.' });
-    const accessKey = String(req.body?.key || req.body?.url || '').match(/\d{44}/)?.[0] || '';
+    let input = String(req.body?.key || req.body?.url || '').trim();
+    try { input = decodeURIComponent(input); } catch {}
+    const accessKey = /^[\d\s]+$/.test(input)
+      ? input.replace(/\s/g, '').match(/^\d{44}$/)?.[0]
+      : input.match(/[?&](?:p|chNFe)=(\d{44})(?=[|&#]|$)/i)?.[1];
     if (!accessKey) return res.status(400).json({ ok:false, message:'Leia o QR Code ou digite a chave de acesso com 44 números.' });
     nfceUrlFromAccessKey(accessKey);
     const userId = new ObjectId(req.auth.sub);
@@ -830,7 +841,7 @@ app.post('/api/nfce/preview', authMiddleware, async (req, res) => {
     if (existing?.receipt) {
       const subscription = await refreshSubscriptionState(userId);
       const quota = receiptQuotaWindow(subscription);
-      return res.json({ ok:true, receipt:existing.receipt, alreadyImported:true, quota:{ used:quota.used, limit:quota.limit }, privacy:'A chave é consultada no servidor e o token da integração nunca é enviado ao navegador.' });
+      return res.json({ ok:true, receipt:existing.receipt, alreadyImported:true, quota:{ used:quota.used, limit:subscription?.receiptUnlimited ? null : quota.limit, unlimited:subscription?.receiptUnlimited === true }, privacy:'A chave é consultada no servidor e o token da integração nunca é enviado ao navegador.' });
     }
     const staleBefore = new Date(Date.now() - 2 * 60 * 1000);
     await receiptImportsCollection().deleteOne({ userId, accessKey, status:'pending', importedAt:{ $lt:staleBefore } });
@@ -842,9 +853,9 @@ app.post('/api/nfce/preview', authMiddleware, async (req, res) => {
     }
     const subscription = await refreshSubscriptionState(userId);
     const access = getAccessDecision(subscription);
-    if (!access.allowed) { await receiptImportsCollection().deleteOne({ userId, accessKey, status:'pending' }); return res.status(402).json({ ok:false, code:'PLAN_REQUIRED', message:access.message, checkoutUrl:PREMIUM_CHECKOUT_URL }); }
+    if (!access.canReadReceipts) { await receiptImportsCollection().deleteOne({ userId, accessKey, status:'pending' }); return res.status(402).json({ ok:false, code:'PLAN_REQUIRED', message:access.message, checkoutUrl:PREMIUM_CHECKOUT_URL }); }
     const quota = await reserveReceiptQuota(userId, subscription);
-    if (!quota.ok) { await receiptImportsCollection().deleteOne({ userId, accessKey, status:'pending' }); return res.status(429).json({ ok:false, code:'RECEIPT_QUOTA_REACHED', quota:{ used:quota.used, limit:quota.limit }, message:quota.trial ? 'Seu teste gratuito inclui 1 nota fiscal. Assine para importar até 10 notas a cada 30 dias.' : 'Você já importou as 10 notas deste ciclo. O limite será renovado automaticamente no próximo período.' }); }
+    if (!quota.ok) { await receiptImportsCollection().deleteOne({ userId, accessKey, status:'pending' }); return res.status(429).json({ ok:false, code:'RECEIPT_QUOTA_REACHED', quota:{ used:quota.used, limit:subscription?.receiptUnlimited ? null : quota.limit, unlimited:subscription?.receiptUnlimited === true }, message:quota.trial ? 'Seu teste gratuito inclui 1 nota fiscal. Assine para importar até 10 notas a cada 30 dias.' : 'Você já importou as 10 notas deste ciclo. O limite será renovado automaticamente no próximo período.' }); }
     try {
       const endpoint = new URL('https://api.infosimples.com/api/v2/consultas/sefaz/nfce');
       endpoint.searchParams.set('token', INFOSIMPLES_TOKEN);
@@ -872,9 +883,9 @@ app.post('/api/nfce/preview', authMiddleware, async (req, res) => {
         { $set:{ userId, accessKey, receipt, status:'completed', importedAt:now(), provider:'infosimples' }, $unset:{ error:1 } },
         { upsert:true }
       );
-      return res.json({ ok:true, receipt, quota:{ used:quota.used, limit:quota.limit }, privacy:'A chave é consultada no servidor e o token da integração nunca é enviado ao navegador.' });
+      return res.json({ ok:true, receipt, quota:{ used:quota.used, limit:subscription?.receiptUnlimited ? null : quota.limit, unlimited:subscription?.receiptUnlimited === true }, privacy:'A chave é consultada no servidor e o token da integração nunca é enviado ao navegador.' });
     } catch (providerError) {
-      await releaseReceiptQuota(subscription._id);
+      if (!quota.unlimited) await releaseReceiptQuota(subscription._id);
       await receiptImportsCollection().deleteOne({ userId, accessKey, status:'pending' });
       throw providerError;
     }
@@ -887,10 +898,10 @@ app.post('/api/nfce/preview', authMiddleware, async (req, res) => {
 app.get('/api/db-test', async (_req, res) => {
   try {
     if (!db) return res.status(500).json({ ok: false, error: 'Banco não conectado' });
-    const collections = await db.listCollections().toArray();
-    return res.json({ ok: true, database: 'alimente_facil', collections: collections.map((c) => c.name) });
+    await db.command({ ping: 1 });
+    return res.json({ ok: true });
   } catch (error) {
-    return res.status(500).json({ ok: false, error: error.message || 'Erro ao consultar o banco' });
+    return res.status(500).json({ ok: false, error: 'Erro ao consultar o banco' });
   }
 });
 
@@ -1283,7 +1294,7 @@ app.post('/api/billing/confirm-premium', authMiddleware, async (req, res) => {
 
     return res.json({
       ok: true,
-      message: session.access.canPerformActions
+      message: session.subscription?.status === 'active'
         ? 'Premium ativado com sucesso.'
         : 'A assinatura foi registrada, mas ainda estamos aguardando a confirmação final do Mercado Pago.',
       checkoutUrl: PREMIUM_CHECKOUT_URL,
@@ -1490,7 +1501,7 @@ ${message}`,
 
     return res.json({ ok: true, message: 'Sua mensagem foi enviada com sucesso.' });
   } catch (error) {
-    return res.status(500).json({ ok: false, message: error.message || 'Não foi possível enviar sua mensagem.' });
+    return res.status(500).json({ ok: false, message: 'Não foi possível enviar a mensagem. Entre em contato pelo e-mail contato@alimentefacil.com.br.' });
   }
 });
 
@@ -1513,7 +1524,26 @@ app.all('/api/mercadopago/webhook', async (req, res) => {
   }
 });
 
-app.post('/api/receipts/vision', async (req, res) => {
+// Every new read uses the account quota. Uploaded XML stays on the device.
+async function requireReading(req,res,next){
+  try {
+    const userId=new ObjectId(req.auth.sub);
+    const subscription=await refreshSubscriptionState(userId);
+    const access=getAccessDecision(subscription);
+    if(!access.canReadReceipts)return res.status(402).json({ok:false,code:'PLAN_REQUIRED',message:access.message});
+    const quota=await reserveReceiptQuota(userId,subscription);
+    if(!quota.ok)return res.status(429).json({ok:false,code:'RECEIPT_QUOTA_REACHED',message:'Você já usou as leituras disponíveis no seu plano.'});
+    if(!quota.unlimited)res.once('finish',()=>{
+      if(res.statusCode>=400)releaseReceiptQuota(subscription._id).catch(()=>console.error('Falha ao devolver consulta.'));
+    });
+    req.receiptQuota=quota;
+    return next();
+  }catch{
+    return res.status(503).json({ok:false,message:'Não foi possível conferir a cota.'});
+  }
+}
+app.post('/api/nfce/xml',authMiddleware,requireReading,(req,res)=>res.json({ok:true,quota:req.receiptQuota}));
+app.post('/api/receipts/vision', authMiddleware, requireReading, async (req, res) => {
   try {
     if (!XAI_API_KEY) return res.status(503).json({ ok:false, fallback:true, message:'Leitura visual indisponível.' });
     const images = Array.isArray(req.body?.images) ? req.body.images : [];
