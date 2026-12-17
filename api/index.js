@@ -793,8 +793,7 @@ app.use('/api', async (req, res, next) => {
     '/health',
     '/contact',
     '/billing/checkout-link',
-    '/chef',
-    '/receipts/vision'
+    '/chef'
   ]);
 
   if (noDbRoutes.has(req.path)) {

@@ -44,3 +44,10 @@ test('XML e leitura visual obedecem à mesma cota e devolvem a leitura em caso d
  assert.equal(await check(),200);assert.equal(left,0);
  assert.equal(await check(),429);assert.equal(called,2);
 });
+test('servidor recém-iniciado conecta ao Atlas antes de conferir a cota de imagem',async()=>{
+ let middleware,connected=false,proceeded=false;
+ const app={use:(path,fn)=>{middleware=fn}};
+ vm.runInNewContext(part("app.use('/api', async","app.get('/api/health'"),{app,ensureMongoConnection:async()=>{connected=true}});
+ await middleware({path:'/receipts/vision'},{},()=>{proceeded=connected});
+ assert.equal(proceeded,true);
+});
