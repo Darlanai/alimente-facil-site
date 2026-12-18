@@ -313,6 +313,7 @@ function publicSubscription(subscription) {
     id:String(subscription._id), userId:String(subscription.userId), plan:subscription.plan, status:subscription.status,
     trialStart:subscription.trialStart || null, trialEnd:subscription.trialEnd || null, paymentAvailableAt:subscription.trialEnd || null,
     trialDaysRemaining, trialActive, trialExpired,
+    courtesyEndsAt:subscription.isCourtesy ? subscription.courtesyEndsAt : null,
     paymentRequired:false, receiptUnlimited:access.unlimited,
     lastPaymentAt:subscription.lastPaymentAt || null, blockedAt:subscription.blockedAt || null, checkoutUrl:PREMIUM_CHECKOUT_URL,
     receiptQuota: {
@@ -350,6 +351,22 @@ async function refreshSubscriptionState(userId) {
   const currentDate = now();
   const plan = String(subscription.plan || 'basic').toLowerCase();
   const status = String(subscription.status || 'basic').toLowerCase();
+  // Courtesy access is time limited and is never proof of payment.
+  if (status === 'courtesy' && subscription.receiptUnlimited !== true) {
+    const start = subscription.courtesyStartedAt;
+    const end = subscription.courtesyEndsAt;
+    if (plan === 'premium' && start instanceof Date && end instanceof Date &&
+        start <= currentDate && currentDate < end && end - start <= 30 * 86400000) {
+      return { ...subscription, status:'active', isCourtesy:true, trialStart:null, trialEnd:null };
+    }
+    if (end instanceof Date && currentDate >= end) {
+      await subscriptionsCollection().updateOne(
+        { _id:subscription._id, status:'courtesy', courtesyEndsAt:end },
+        { $set:{ status:'basic', plan:'basic', updatedAt:currentDate } }
+      );
+    }
+    return { ...subscription, status:'basic', plan:'basic' };
+  }
   const hasMercadoPagoProof = Boolean(
     subscription.mercadopagoSubscriptionId ||
     subscription.billingReadyAt ||
@@ -754,7 +771,7 @@ function receiptQuotaWindow(subscription, currentDate = now()) {
   const trial = status === 'trialing';
   let startedAt = new Date(subscription?.receiptQuotaStartedAt || subscription?.trialStart || subscription?.lastPaymentAt || currentDate);
   let used = Number(subscription?.receiptQuotaUsed || 0);
-  if (!trial && currentDate.getTime() - startedAt.getTime() >= 30 * 24 * 60 * 60 * 1000) {
+  if (!subscription?.isCourtesy && !trial && currentDate.getTime() - startedAt.getTime() >= 30 * 24 * 60 * 60 * 1000) {
     startedAt = currentDate;
     used = 0;
   }
@@ -769,9 +786,12 @@ async function reserveReceiptQuota(userId, subscription) {
     await subscriptionsCollection().updateOne({ _id:subscription._id }, { $set:{ receiptQuotaUsed:0, receiptQuotaStartedAt:window.startedAt, updatedAt:currentDate } });
     subscription.receiptQuotaUsed = 0;
   }
+  if (subscription.isCourtesy && currentDate >= subscription.courtesyEndsAt) return {ok:false, ...window};
   if (window.used >= window.limit) return { ok:false, ...window };
   const result = await subscriptionsCollection().findOneAndUpdate(
-    { _id:subscription._id, $or:[{ receiptQuotaUsed:{ $lt:window.limit } }, { receiptQuotaUsed:{ $exists:false } }] },
+    { _id:subscription._id,
+      ...(subscription.isCourtesy ? {status:'courtesy', courtesyStartedAt:subscription.courtesyStartedAt, courtesyEndsAt:{ $gt:currentDate }} : {}),
+      $or:[{ receiptQuotaUsed:{ $lt:window.limit } }, { receiptQuotaUsed:{ $exists:false } }] },
     { $set:{ receiptQuotaStartedAt:window.startedAt, updatedAt:currentDate }, $inc:{ receiptQuotaUsed:1 } },
     { returnDocument:'after' }
   );
