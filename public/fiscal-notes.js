@@ -52,17 +52,19 @@
     const sub=session?.subscription, q=sub?.receiptQuota || {};
     if (session?.access?.unlimited || sub?.receiptUnlimited) return {unlimited:true};
     if (!sub) return {};
+    if (sub.courtesyEndsAt && now>=Date.parse(sub.courtesyEndsAt)) return {expired:true};
     const trial=sub.status==='trialing';
     const end=Math.min(Date.parse(sub.trialEnd),Date.parse(sub.trialStart||sub.createdAt||sub.trialEnd)+7*86400000);
     if (session.access?.canReadReceipts===false || !(sub.status==='active'||(trial&&now<end)))return {expired:true};
     const limit=trial?1:10;
     const renewed=!trial && now-Date.parse(q.startedAt)>=30*86400000;
-    return {limit,used:renewed?0:Number(q.used||0)};
+    return {limit,courtesy:!!sub.courtesyEndsAt,used:renewed?0:Number(q.used||0)};
   }
-  function receiptMessage(q={},reused=false){
+  function receiptMessage(q={},reused=false,courtesy=false){
     if(reused)return 'Nota já lida. A contagem não mudou.';
     if(q.unlimited)return 'Nota lida com sucesso.';
     if(q.limit===1)return 'Sua nota grátis foi lida.';
+    if(q.limit===10 && Number.isInteger(q.used) && courtesy) return q.used+' de 10 notas da cortesia.';
     if(q.limit===10 && Number.isInteger(q.used) && q.used>=1 && q.used<=10)
       return q.used===10?'Você leu sua 10ª e última nota do mês.':'Sua '+q.used+'ª nota do mês · '+(10-q.used)+(q.used===9?' restante':' restantes');
     return 'Nota lida com sucesso.';
@@ -70,12 +72,12 @@
   function limitMessage(q){
     if(q.expired)return 'Seu período grátis terminou.';
     if(q.limit===1 && q.used>=1)return 'Você já usou sua nota grátis.';
-    if(q.limit===10 && q.used>=10)return 'Você já leu as 10 notas deste mês.';
+    if(q.limit===10 && q.used>=10)return (q.courtesy?'Você já leu as 10 notas da cortesia.':'Você já leu as 10 notas deste mês.');
     return '';
   }
   function quotaText(){
     const q=readingState(app()?.getBackendSessionPayload?.());
-    return limitMessage(q)||(q.unlimited?'Leituras ilimitadas':q.limit===10?q.used+' de 10 notas neste mês':'1 nota grátis nos primeiros 7 dias');
+    return limitMessage(q)||(q.unlimited?'Leituras ilimitadas':q.limit===10?q.used+(q.courtesy?' de 10 notas da cortesia':' de 10 notas neste mês'):'1 nota grátis nos primeiros 7 dias');
   }
   function showLimit(message){
     stopCamera();
@@ -97,7 +99,7 @@
     if(result.code==='PLAN_REQUIRED')return showLimit('Seu período grátis terminou.');
     if(result.code==='RECEIPT_QUOTA_REACHED'){
       const q=readingState(app()?.getBackendSessionPayload?.());
-      return showLimit((result.quota?.limit||q.limit)===1?'Você já usou sua nota grátis.':'Você já leu as 10 notas deste mês.');
+      return showLimit((result.quota?.limit||q.limit)===1?'Você já usou sua nota grátis.':(q.courtesy?'Você já leu as 10 notas da cortesia.':'Você já leu as 10 notas deste mês.'));
     }
     status('Não foi possível ler esta nota. Confira os dados e tente novamente.',true);
   }
@@ -276,7 +278,7 @@
       sub.receiptQuota={...previous,...quota,startedAt};
     }
     const summary=$('#nfce-modal .nfce-receipt-summary small');
-    if(summary){summary.textContent=receiptMessage(quota,reused);summary.setAttribute('role','status')}
+    if(summary){summary.textContent=receiptMessage(quota,reused,!!app()?.getBackendSessionPayload?.()?.subscription?.courtesyEndsAt);summary.setAttribute('role','status')}
     const heading = $('.nfce-review-heading');
     if (heading) heading.innerHTML = `<div><h3>Itens oficiais da nota</h3><p>Escolha o que guardar na despensa.</p></p></div><div class="af-name-mode" role="group" aria-label="Nomes dos produtos"><button data-name-mode="original" class="is-active">Nome da nota</button><button data-name-mode="corrected">Corrigir nomes</button></div>`;
     if(heading&&['foto','xml'].includes(receipt.source)){
