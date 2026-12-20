@@ -63,6 +63,12 @@
 </script>
 <link rel="stylesheet" href="harvest.css?v=5"/>
 <link rel="stylesheet" href="mesa.css"><link rel="stylesheet" href="cozinha.css"><link rel="stylesheet" href="cafe.css"><link rel="stylesheet" href="brisa.css?v=12">
+<style>
+#auth-modal #signup-view.invited .af-signup-heading{background:rgba(234,153,94,.08);border-color:rgba(224,144,80,.3)}
+#auth-modal #signup-view.invited .af-signup-heading span{color:inherit;letter-spacing:.08em}
+#auth-modal #signup-view.invited .terms-check input#signup-terms{flex:0 0 19px;width:19px;height:19px;min-height:19px;margin:3px 0 0;padding:0;accent-color:#ffb680}
+#auth-modal #signup-view.invited .terms-check a{color:inherit;text-decoration:underline}
+</style>
 </head>
 <body><style>
 #sync-badge:not([hidden]){display:block;position:fixed;z-index:10010;bottom:calc(84px + env(safe-area-inset-bottom));right:15px;border:1px solid #565961;background:#18191c;color:#fafafa;border-radius:22px;padding:9px 13px;font:600 12px/1.35 Arial;max-width:64vw;cursor:pointer}
@@ -702,5 +708,53 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
             });
         }
     </script>
+<script>
+(() => {
+  let retry;
+  function openRegistration(attempt = 0) {
+    clearTimeout(retry);
+    if (location.hash !== '#cadastro') return;
+    const app = window.app;
+    if (!app?.__premiumGateFixInstalled || (app.getStoredAuthToken() && !app.isLoggedIn)) {
+      if (attempt < 300) retry = setTimeout(() => openRegistration(attempt + 1), 50);
+      return;
+    }
+    if (app.isLoggedIn) {
+      app.handleStartButtonClick();
+    } else {
+      const modal = document.getElementById('auth-modal');
+      const title = document.getElementById('auth-modal-title');
+      const signup = document.getElementById('signup-view');
+      const label = signup.querySelector('.af-signup-heading span');
+      const detail = signup.querySelector('.af-signup-heading p');
+      const original = [title.textContent, label.textContent, detail.textContent];
+      const url = new URL(location.href);
+      if (url.searchParams.get('convite') === '20dias') {
+        signup.classList.add('invited');
+        label.textContent = 'Convite Premium · 20 vagas';
+        detail.textContent = 'Use o e-mail do convite. Após a confirmação da vaga, você terá 20 dias de Premium e até 10 leituras grátis.';
+        url.searchParams.delete('convite');
+        history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+      }
+      const observer = new MutationObserver(() => {
+        if (!modal.classList.contains('is-visible')) {
+          observer.disconnect();
+          signup.classList.remove('invited');
+          [title.textContent, label.textContent, detail.textContent] = original;
+          return;
+        }
+        title.textContent = signup.classList.contains('active') ? 'Cadastro' : original[0];
+      });
+      observer.observe(modal, {attributes:true, attributeFilter:['class']});
+      observer.observe(signup, {attributes:true, attributeFilter:['class']});
+      app.showAuthModal();
+      document.querySelector('#auth-modal .auth-toggle-link[data-view="signup-view"]').click();
+    }
+    if (location.hash === '#cadastro') history.replaceState(history.state, '', location.pathname + location.search);
+  }
+  window.addEventListener('hashchange', () => openRegistration());
+  document.addEventListener('DOMContentLoaded', () => openRegistration(), {once:true});
+})();
+</script>
 <dialog id="instalar"><img src="marca.svg?v=10" width="48" height="48" alt=""><h2>Instalar Alimente Fácil</h2><p></p><form method="dialog"><button>Entendi</button></form></dialog></body>
 </html>
