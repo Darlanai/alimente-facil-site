@@ -648,10 +648,10 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
 <script src="assistant-pro.js?v=20260814-7"></script>
 <script src="script.js?v=20260816-9"></script>
 <script src="landing-art.js?v=11"></script>
-<script src="auth-premium-gate-fix.js?v=11"></script>
+<script src="auth-premium-gate-fix.js?v=12"></script>
 <script src="jsQR.min.js" defer></script>
 <script src="receipt-reader.js"></script>
-<script src="fiscal-notes.js?v=12" defer></script>
+<script src="fiscal-notes.js?v=13" defer></script>
 <script src="purchase-intelligence.js?v=20260815-2" defer></script>
 <script src="system-sync.js?v=20260816-9" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
@@ -732,7 +732,16 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
       if (url.searchParams.get('convite') === '20dias') {
         signup.classList.add('invited');
         label.textContent = 'Convite Premium · 20 vagas';
-        detail.textContent = 'Use o e-mail do convite. Após a confirmação da vaga, você terá 20 dias de Premium e até 10 leituras grátis.';
+        detail.textContent = 'Os 20 primeiros cadastros por este link ganham 20 dias de Premium e 10 leituras grátis. Depois, vale o teste de 7 dias com 1 leitura.';
+        signup.dataset.convite = '20dias';
+        fetch('/api/invite/20dias',{cache:'no-store'})
+          .then(r => r.ok ? r.json() : null)
+          .then(data => {
+            if (data?.available === false && signup.dataset.convite === '20dias') {
+              label.textContent = 'Convite encerrado';
+              detail.textContent = 'As 20 vagas foram preenchidas. Você ainda pode criar uma conta com 1 leitura grátis nos primeiros 7 dias.';
+            }
+          }).catch(() => {});
         url.searchParams.delete('convite');
         history.replaceState(history.state, '', url.pathname + url.search + url.hash);
       }
@@ -740,6 +749,7 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
         if (!modal.classList.contains('is-visible')) {
           observer.disconnect();
           signup.classList.remove('invited');
+          delete signup.dataset.convite;
           [title.textContent, label.textContent, detail.textContent] = original;
           return;
         }

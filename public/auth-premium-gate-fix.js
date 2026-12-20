@@ -647,7 +647,7 @@
     try {
       const payload = await apiFetchJson('/api/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ name, email, password, acceptedTerms })
+        body: JSON.stringify({ name, email, password, acceptedTerms, convite:documentRef.getElementById('signup-view')?.dataset?.convite })
       });
       setSession(payload.token, payload.user);
       const plan = await applySessionPayload(payload);
@@ -655,7 +655,7 @@
       if (plan === PREMIUM_PLAN) {
         rawEnterPanelHome();
         documentRef.dispatchEvent(new CustomEvent('af:auth-success', { detail: { user: app.state?.user || payload.user, source: 'signup' } }));
-        originalShowNotification('Conta criada. O painel é gratuito e inclui uma leitura nos primeiros 7 dias.', 'success');
+        originalShowNotification(payload.message || 'Conta criada.', 'success');
       } else {
         rawExitToLanding();
         windowRef.setTimeout(function () { showPaymentGateModal(payload); }, 60);

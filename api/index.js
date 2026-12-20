@@ -875,7 +875,7 @@ app.post('/api/nfce/preview', authMiddleware, async (req, res) => {
     const access = getAccessDecision(subscription);
     if (!access.canReadReceipts) { await receiptImportsCollection().deleteOne({ userId, accessKey, status:'pending' }); return res.status(402).json({ ok:false, code:'PLAN_REQUIRED', message:access.message, checkoutUrl:PREMIUM_CHECKOUT_URL }); }
     const quota = await reserveReceiptQuota(userId, subscription);
-    if (!quota.ok) { await receiptImportsCollection().deleteOne({ userId, accessKey, status:'pending' }); return res.status(429).json({ ok:false, code:'RECEIPT_QUOTA_REACHED', quota:{ used:quota.used, limit:subscription?.receiptUnlimited ? null : quota.limit, unlimited:subscription?.receiptUnlimited === true }, message:quota.trial ? 'Seu teste gratuito inclui 1 nota fiscal. Assine para importar até 10 notas a cada 30 dias.' : 'Você já importou as 10 notas deste ciclo. O limite será renovado automaticamente no próximo período.' }); }
+    if (!quota.ok) { await receiptImportsCollection().deleteOne({ userId, accessKey, status:'pending' }); return res.status(429).json({ ok:false, code:'RECEIPT_QUOTA_REACHED', quota:{ used:quota.used, limit:subscription?.receiptUnlimited ? null : quota.limit, unlimited:subscription?.receiptUnlimited === true }, message:quota.trial ? 'Seu teste gratuito inclui 1 nota fiscal. Assine para importar até 10 notas a cada 30 dias.' : subscription?.isCourtesy ? 'Você já usou as 10 leituras da cortesia.' : 'Você já importou as 10 notas deste ciclo. O limite será renovado automaticamente no próximo período.' }); }
     try {
       const endpoint = new URL('https://api.infosimples.com/api/v2/consultas/sefaz/nfce');
       endpoint.searchParams.set('token', INFOSIMPLES_TOKEN);
@@ -925,6 +925,61 @@ app.get('/api/db-test', async (_req, res) => {
   }
 });
 
+const INVITE_ID = 'premium-20dias-2026';
+const INVITE_LIMIT = 20;
+
+async function createAccount(userData, viaInvite) {
+  const { createdAt } = userData;
+  const campaigns = db.collection('campaigns');
+  if (viaInvite) {
+    // Only the initial zero may be created outside the transaction.
+    await campaigns.updateOne({_id:INVITE_ID}, {$setOnInsert:{claimed:0}}, {upsert:true});
+  }
+  const tx = mongoClient.startSession();
+  try {
+    let outcome;
+    await tx.withTransaction(async () => {
+      const {insertedId:userId} = await usersCollection().insertOne({...userData}, {session:tx});
+      const granted = viaInvite && (await campaigns.updateOne(
+        {_id:INVITE_ID, claimed:{$lt:INVITE_LIMIT}}, {$inc:{claimed:1}}, {session:tx}
+      )).modifiedCount === 1;
+      const subscription = {
+        userId,
+        plan: 'premium',
+        status: 'trialing',
+        trialStart: createdAt,
+        trialEnd: getTrialEnd(createdAt),
+        receiptQuotaUsed: 0,
+        receiptQuotaStartedAt: createdAt,
+        mercadopagoPreapprovalPlanId: 'ae9349b69ef94a27ad19786352488fa5',
+        mercadopagoSubscriptionId: null,
+        mercadopagoStatus: null,
+        billingReadyAt: null,
+        nextPaymentDate: null,
+        lastPaymentAt: null,
+        blockedAt: null,
+        createdAt,
+        updatedAt: createdAt
+      };
+      if (granted) Object.assign(subscription, {
+        status:'courtesy', campaignId:INVITE_ID, trialStart:null, trialEnd:null,
+        courtesyStartedAt:createdAt, courtesyEndsAt:new Date(createdAt.getTime()+20*86400000)
+      });
+      await subscriptionsCollection().insertOne(subscription, {session:tx});
+      outcome = {userId, granted};
+    }, {readPreference:'primary', readConcern:{level:'snapshot'}, writeConcern:{w:'majority'}});
+    return outcome;
+  } finally { await tx.endSession(); }
+}
+
+app.get('/api/invite/20dias', async (_req,res) => {
+  res.set('Cache-Control','no-store');
+  try {
+    const stats = await db.collection('campaigns').findOne({_id:INVITE_ID});
+    return res.json({available:(stats?.claimed ?? 0) < INVITE_LIMIT});
+  } catch { return res.status(503).json({ok:false}); }
+});
+
 app.post('/api/auth/register', async (req, res) => {
   try {
     const name = String(req.body?.name || '').trim();
@@ -952,51 +1007,27 @@ app.post('/api/auth/register', async (req, res) => {
     const passwordHash = await bcrypt.hash(password, 10);
     const createdAt = now();
 
-    const userResult = await usersCollection().insertOne({
-      name,
-      email,
-      passwordHash,
-      acceptedTermsAt: createdAt,
-      createdAt,
-      updatedAt: createdAt
-    });
-
-    const userId = userResult.insertedId;
-
-    await subscriptionsCollection().insertOne({
-      userId,
-      plan: 'premium',
-      status: 'trialing',
-      trialStart: createdAt,
-      trialEnd: getTrialEnd(createdAt),
-      receiptQuotaUsed: 0,
-      receiptQuotaStartedAt: createdAt,
-      mercadopagoPreapprovalPlanId: 'ae9349b69ef94a27ad19786352488fa5',
-      mercadopagoSubscriptionId: null,
-      mercadopagoStatus: null,
-      billingReadyAt: null,
-      nextPaymentDate: null,
-      lastPaymentAt: null,
-      blockedAt: null,
-      createdAt,
-      updatedAt: createdAt
-    });
+    const viaInvite = req.body?.convite === '20dias';
+    const {userId, granted} = await createAccount({
+      name, email, passwordHash, acceptedTermsAt:createdAt, createdAt, updatedAt:createdAt
+    }, viaInvite);
 
     const user = await usersCollection().findOne({ _id: userId });
     const session = await buildSessionPayload(user);
 
     return res.status(201).json({
       ok: true,
-      message: 'Cadastro realizado com sucesso. O painel completo está liberado por 7 dias sem cartão. A assinatura só será solicitada a partir do 8º dia.',
+      message: granted ? 'Premium ativado! Você tem 20 dias e 10 leituras grátis.'
+        : (viaInvite ? 'As 20 vagas acabaram. ' : '') + 'Conta criada com 1 leitura grátis em 7 dias.',
       token: signAuthToken(user),
       checkoutUrl: PREMIUM_CHECKOUT_URL,
       ...session
     });
   } catch (error) {
+    if (error.code === 11000) return res.status(409).json({ok:false,message:'Já existe uma conta com esse e-mail.'});
     return res.status(500).json({
       ok: false,
-      message: 'Não foi possível concluir o cadastro agora.',
-      error: error.message
+      message: 'Não foi possível concluir o cadastro agora.'
     });
   }
 });
