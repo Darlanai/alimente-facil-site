@@ -73,7 +73,29 @@
 <body><style>
 #sync-badge:not([hidden]){display:block;position:fixed;z-index:10010;bottom:calc(84px + env(safe-area-inset-bottom));right:15px;border:1px solid #565961;background:#18191c;color:#fafafa;border-radius:22px;padding:9px 13px;font:600 12px/1.35 Arial;max-width:64vw;cursor:pointer}
 body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
-#login-view .form-footer-text{display:none!important}
+body.has-account #landing-signup{display:none!important}
+#landing-signup{grid-column:1/-1}
+html body.has-account #landing-video-container #h-main .h-actions button[data-nfce-open]{background:var(--damasco)!important;color:#291915!important}
+html[data-af-color=light] body #landing-video-container #h-main .h-actions button[data-nfce-open]{background:#fff9f1de!important;color:#33191c!important;border:1px solid #45242235!important}
+#auth-modal .auth-modal-content{max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;display:flex;flex-direction:column;overflow:hidden}
+#auth-modal .modal-header{flex-shrink:0}
+#auth-modal .modal-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#auth-modal .form-footer-text{display:grid;gap:4px;margin:12px 0 0}
+#auth-modal button.auth-toggle-link{display:block;width:100%;min-height:44px;padding:8px;background:transparent;border:0;font:600 15px/1.35 Manrope,Arial,sans-serif;cursor:pointer}
+#auth-modal #login-view button[data-view="signup-view"]{border:1px solid #ffb26785;border-radius:15px;background:#ffb2670a;min-height:48px}
+#auth-modal .af-signup-heading{background:transparent;border:none;padding:0;margin-bottom:14px}
+#auth-modal .af-signup-heading span{color:#ffc791}
+#auth-modal .af-signup-heading p,#auth-modal .terms-check{color:#eee3d9!important}
+#auth-modal .af-signup-heading h3,#forgot-view>h3{display:none}
+#auth-modal .terms-check input#signup-terms{flex:0 0 20px;width:20px;height:20px;min-height:20px!important;margin:2px 0 0!important;accent-color:#ffb267}
+#auth-modal .terms-check a{color:#ffc791;text-decoration:underline}
+@media(max-width:800px){
+html body #auth-modal .modal-header{padding:12px 18px!important}
+html body #auth-modal .modal-body{padding:16px 18px!important}
+#auth-modal .auth-form-container .form-group{margin-bottom:11px}
+#auth-modal .auth-form-container input:not([type=checkbox]){font-size:16px}
+#auth-modal .auth-form-container button[type=submit]{margin-top:10px!important;white-space:normal}
+}
 </style>
 <div aria-label="Apresentação do Alimente Fácil" class="af-landing-stage" id="landing-video-container">
 <video id="filme" class="groceries" poster="fundo_poster.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
@@ -93,6 +115,7 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
 <h1>Do mercado<br><em>à mesa.</em></h1>
 <p>Transforme a nota da compra em uma despensa organizada. Depois, escolha o que cozinhar.</p>
 <div class="h-actions">
+<button type="button" id="landing-signup" aria-haspopup="dialog">Criar conta grátis</button>
 <button data-nfce-open><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 14v3h3v4h3m0-7v1m-7 6h.5"/></svg>Ler nota fiscal</button>
 <button data-install id="install-hero">Instalar app</button>
 <button data-af-start-trial id="open-panel-preview">Meu painel<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
@@ -251,7 +274,10 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
 <div class="form-group"><label for="login-password">Senha</label><input autocomplete="current-password" id="login-password" required="" type="password"/></div>
 <button class="btn btn-primary" style="width:100%; margin-top: 1rem;" type="submit">Entrar</button>
 </form>
-<p class="form-footer-text" style="display:flex; flex-direction:column; gap:.45rem; align-items:flex-start;">Não tem uma conta? <span class="auth-toggle-link" data-view="signup-view" role="button" tabindex="0">Cadastre-se</span><span class="auth-toggle-link" data-view="forgot-view" role="button" tabindex="0">Esqueci minha senha</span></p>
+<div class="form-footer-text">
+<button type="button" class="auth-toggle-link" data-view="signup-view">Criar conta grátis</button>
+<button type="button" class="auth-toggle-link" data-view="forgot-view">Esqueci minha senha</button>
+</div>
 </div>
 <div class="auth-form-container" id="signup-view">
 <div class="af-signup-heading"><span>7 dias completos sem cartão</span><h3>Criar sua conta</h3><p>O painel é grátis. Você pode ler uma nota nos primeiros 7 dias.</p></div>
@@ -265,7 +291,7 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
 </label>
 <button class="btn btn-primary" style="width:100%; margin-top: 1rem;" type="submit">Criar conta e acessar o painel</button>
 </form>
-<p class="form-footer-text">Já tem uma conta? <span class="auth-toggle-link" data-view="login-view" role="button" tabindex="0">Faça o login</span></p>
+<div class="form-footer-text"><button type="button" class="auth-toggle-link" data-view="login-view">Voltar para entrar</button></div>
 </div>
 <div class="auth-form-container" id="forgot-view">
 <h3>Recuperar Senha</h3>
@@ -273,7 +299,7 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
 <div class="form-group"><label for="forgot-email">Email</label><input autocomplete="email" id="forgot-email" required="" type="email"/></div>
 <button class="btn btn-primary" style="width:100%; margin-top:1rem;" type="submit">Enviar link de redefinição</button>
 </form>
-<p class="form-footer-text">Lembrou sua senha? <span class="auth-toggle-link" data-view="login-view" role="button" tabindex="0">Voltar para o login</span></p>
+<div class="form-footer-text"><button type="button" class="auth-toggle-link" data-view="login-view">Voltar para entrar</button></div>
 </div>
 </div>
 </div>
@@ -710,6 +736,24 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
     </script>
 <script>
 (() => {
+  const dialog = document.getElementById('auth-modal');
+  const headings = {'login-view':'Entrar', 'signup-view':'Criar conta', 'forgot-view':'Recuperar senha'};
+  const syncView = () => {
+    const view = dialog.querySelector('.auth-form-container.active');
+    if (!view) return;
+    dialog.querySelector('#auth-modal-title').textContent = headings[view.id];
+    dialog.querySelector('.modal-body').scrollTop = 0;
+  };
+  const viewObserver = new MutationObserver(syncView);
+  dialog.querySelectorAll('.auth-form-container').forEach(view =>
+    viewObserver.observe(view,{attributes:true,attributeFilter:['class']}));
+  document.getElementById('landing-auth-btn').addEventListener('click', () => {
+    if (!window.app?.isLoggedIn) dialog.querySelector('[data-view="login-view"]').click();
+  });
+  document.getElementById('landing-signup').addEventListener('click', () => {
+    if (location.hash === '#cadastro') openRegistration();
+    else location.hash = 'cadastro';
+  });
   let retry;
   function openRegistration(attempt = 0) {
     clearTimeout(retry);
@@ -723,11 +767,10 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
       app.handleStartButtonClick();
     } else {
       const modal = document.getElementById('auth-modal');
-      const title = document.getElementById('auth-modal-title');
       const signup = document.getElementById('signup-view');
       const label = signup.querySelector('.af-signup-heading span');
       const detail = signup.querySelector('.af-signup-heading p');
-      const original = [title.textContent, label.textContent, detail.textContent];
+      const original = [label.textContent, detail.textContent];
       const url = new URL(location.href);
       if (url.searchParams.get('convite') === '20dias') {
         signup.classList.add('invited');
@@ -750,13 +793,11 @@ body:not(.app-mode) #sync-badge,.modal-open #sync-badge{display:none!important}
           observer.disconnect();
           signup.classList.remove('invited');
           delete signup.dataset.convite;
-          [title.textContent, label.textContent, detail.textContent] = original;
+          [label.textContent, detail.textContent] = original;
           return;
         }
-        title.textContent = signup.classList.contains('active') ? 'Cadastro' : original[0];
       });
       observer.observe(modal, {attributes:true, attributeFilter:['class']});
-      observer.observe(signup, {attributes:true, attributeFilter:['class']});
       app.showAuthModal();
       document.querySelector('#auth-modal .auth-toggle-link[data-view="signup-view"]').click();
     }
